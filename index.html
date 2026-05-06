@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>ESRC Members Portal 2026–2027</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  /* Material palette */
+  --blue-900:  #0D1B3E;
+  --blue-800:  #0F2557;
+  --blue-700:  #1535A0;
+  --blue-600:  #1A47C8;
+  --blue-500:  #2563EB;
+  --blue-400:  #3B82F6;
+  --blue-100:  #DBEAFE;
+  --blue-50:   #EFF6FF;
+
+  --green-600: #059669;
+  --green-500: #10B981;
+  --green-400: #34D399;
+  --green-100: #D1FAE5;
+  --green-50:  #ECFDF5;
+
+  --white:     #FFFFFF;
+  --surface:   #F8FAFF;
+  --surface-2: #F0F4FF;
+  --surface-3: #E8EFFE;
+
+  --text-900:  #0F172A;
+  --text-700:  #1E3A5F;
+  --text-500:  #475569;
+  --text-400:  #64748B;
+  --text-300:  #94A3B8;
+
+  --border:    rgba(37, 99, 235, 0.12);
+  --border-md: rgba(37, 99, 235, 0.2);
+
+  --shadow-sm: 0 1px 3px rgba(15,37,87,0.08), 0 1px 2px rgba(15,37,87,0.06);
+  --shadow-md: 0 4px 16px rgba(15,37,87,0.10), 0 2px 6px rgba(15,37,87,0.08);
+  --shadow-lg: 0 12px 40px rgba(15,37,87,0.14), 0 4px 12px rgba(15,37,87,0.10);
+  --shadow-xl: 0 24px 64px rgba(15,37,87,0.18), 0 8px 24px rgba(15,37,87,0.12);
+
+  --shadow-green: 0 4px 20px rgba(16,185,129,0.25);
+  --shadow-blue:  0 4px 20px rgba(37,99,235,0.25);
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-pill: 999px;
+
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'DM Serif Display', Georgia, serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+
+body {
+  font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--surface);
+  color: var(--text-900);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+/* ── BG DECORATION ── */
+body::before {
+  content: '';
+  position: fixed; top: 0; left: 0; right: 0; height: 480px;
+  background: linear-gradient(145deg, var(--blue-900) 0%, var(--blue-700) 55%, #1B6FA8 100%);
+  clip-path: ellipse(110% 100% at 50% 0%);
+  z-index: 0; pointer-events: none;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp   { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+@keyframes scaleIn  { from { transform:scale(0.88); opacity:0; } to { transform:scale(1); opacity:1; } }
+@keyframes spin     { to { transform:rotate(360deg); } }
+@keyframes floatBob { 0%,100% { transform:translateY(0) rotate(-1deg); } 50% { transform:translateY(-12px) rotate(1deg); } }
+@keyframes shimmer  { 0% { background-position:-200% center; } 100% { background-position:200% center; } }
+@keyframes slideDown { from { transform:translateY(-10px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+
+/* ── LOADING ── */
+#loading-overlay {
+  position:fixed; inset:0;
+  background: linear-gradient(145deg, var(--blue-900), var(--blue-700));
+  z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:opacity 0.5s ease;
+}
+.spinner {
+  width:52px; height:52px; border:4px solid rgba(255,255,255,0.2);
+  border-top-color: var(--green-400); border-radius:50%;
+  animation:spin 0.9s linear infinite; margin-bottom:24px;
+}
+.load-logo { width:80px; height:80px; margin-bottom:20px; animation:fadeIn 0.5s ease; filter:drop-shadow(0 8px 24px rgba(52,211,153,0.4));}
+.load-text { color:rgba(255,255,255,0.9); font-family:var(--font-display); font-size:1.4rem; margin-bottom:6px; }
+.load-sub  { color:var(--green-400); font-size:0.85rem; font-weight:500; letter-spacing:1px; text-transform:uppercase; }
+
+/* ── HEADER ── */
+header {
+  background: rgba(13,27,62,0.72);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  position:sticky; top:0; z-index:300;
+  border-bottom:1px solid rgba(255,255,255,0.08);
+}
+.hdr {
+  max-width:1120px; margin:0 auto; padding:0 28px;
+  height:72px; display:flex; align-items:center; justify-content:space-between; gap:16px;
+}
+.logo { display:flex; align-items:center; gap:14px; cursor:pointer; text-decoration:none; flex-shrink:0; }
+.logo-badge {
+  width:48px; height:48px; border-radius:12px;
+  background:rgba(255,255,255,0.15);
+  border:1.5px solid rgba(255,255,255,0.25);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+  box-shadow: 0 4px 16px rgba(52,211,153,0.2);
+}
+.logo-badge img { width:38px; height:38px; object-fit:contain; }
+.logo-name { font-family:var(--font-display); font-size:19px; color:#fff; letter-spacing:0.2px; }
+.logo-tag  { font-size:11px; color:var(--green-400); font-weight:600; letter-spacing:1.5px; text-transform:uppercase; display:block; margin-top:-2px; }
+
+.nav { display:flex; align-items:center; gap:4px; }
+.nav-btn {
+  padding:8px 16px; border-radius:var(--radius-pill); border:none;
+  cursor:pointer; font-size:13.5px; font-weight:600; font-family:var(--font-body);
+  color:rgba(255,255,255,0.75); background:transparent;
+  transition:all 0.18s ease; white-space:nowrap;
+}
+.nav-btn:hover { color:#fff; background:rgba(255,255,255,0.1); }
+.nav-btn.active-nav { color:#fff; background:rgba(255,255,255,0.15); }
+.nav-cta {
+  padding:9px 20px; border-radius:var(--radius-pill); border:none;
+  background:var(--green-500); color:#fff; font-size:13.5px; font-weight:700;
+  font-family:var(--font-body); cursor:pointer; transition:all 0.2s ease;
+  box-shadow:var(--shadow-green); white-space:nowrap;
+}
+.nav-cta:hover { background:var(--green-600); transform:translateY(-1px); box-shadow:0 6px 24px rgba(16,185,129,0.35); }
+
+/* ── MAIN ── */
+main { max-width:1120px; margin:0 auto; padding:0 28px 80px; position:relative; z-index:10; }
+.page { display:none; }
+.page.active { display:block; animation:fadeUp 0.45s ease forwards; }
+
+/* ── HERO ── */
+.hero {
+  text-align:center; padding:64px 20px 80px;
+  position:relative;
+}
+.hero-logo-wrap {
+  width:140px; height:140px; margin:0 auto 32px;
+  background:rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.2);
+  border-radius:28px; display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 16px 48px rgba(52,211,153,0.3), 0 4px 16px rgba(0,0,0,0.2);
+  animation:floatBob 7s ease-in-out infinite;
+}
+.hero-logo-wrap img { width:110px; height:110px; object-fit:contain; }
+.hero-eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  background:rgba(52,211,153,0.18); border:1px solid rgba(52,211,153,0.35);
+  color:var(--green-400); font-size:12px; font-weight:700; letter-spacing:2px;
+  text-transform:uppercase; padding:6px 18px; border-radius:var(--radius-pill); margin-bottom:24px;
+}
+.hero-eyebrow span { width:6px; height:6px; background:var(--green-400); border-radius:50%; display:inline-block; }
+.hero h1 {
+  font-family:var(--font-display); font-size:clamp(2.6rem,6vw,4.2rem);
+  line-height:1.12; color:#ffffff; margin-bottom:20px;
+  text-shadow:0 2px 20px rgba(0, 0, 0, 0.557);
+}
+.hero { position:relative; z-index:5; }
+.hero p { color: rgb(255, 255, 255); text-shadow:0 6px 28px rgba(0,0,0,0.45); }
+.hero-stats .hero-stat { background:rgba(161, 149, 196, 0.658); }
+.btn-hero-p { box-shadow:0 10px 30px rgba(16,185,129,0.28); }
+.btn-hero-o { background:rgba(255,255,255,0.14); border-color:rgba(255,255,255,0.32); }
+.hero h1 .accent { color:var(--green-400); }
+.hero p { color:rgb(0, 17, 73); font-size:1.05rem; max-width:520px; margin:0 auto 44px; line-height:1.7; }
+
+.hero-stats {
+  display:flex; gap:16px; justify-content:center; flex-wrap:wrap; margin-bottom:44px;
+}
+.hero-stat {
+  background:rgb(0, 20, 234); border:1px solid rgb(255, 255, 255);
+  backdrop-filter:blur(8px); padding:12px 22px; border-radius:var(--radius-md);
+  text-align:center;
+}
+.hero-stat-n { font-family:var(--font-display); font-size:1.8rem; color:#1100ff; line-height:1; margin-bottom:4px; }
+.hero-stat-l { font-size:12px; color:rgb(29, 29, 29); font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+
+.hero-actions { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+.btn-hero-p {
+  padding:14px 32px; background:var(--green-500); color:#fff;
+  border:none; border-radius:var(--radius-pill); font-size:15px; font-weight:700;
+  font-family:var(--font-body); cursor:pointer; box-shadow:var(--shadow-green);
+  transition:all 0.2s ease; display:inline-flex; align-items:center; gap:8px;
+}
+.btn-hero-p:hover { background:var(--green-600); transform:translateY(-2px); box-shadow:0 8px 28px rgba(16,185,129,0.4); }
+.btn-hero-o {
+  padding:14px 32px; background:rgba(0, 21, 255, 0.712); color:#ffffff;
+  border:1.5px solid rgba(255,255,255,0.25); border-radius:var(--radius-pill);
+  font-size:15px; font-weight:600; font-family:var(--font-body); cursor:pointer;
+  backdrop-filter:blur(8px); transition:all 0.2s ease;
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-hero-o:hover { background:rgb(15, 0, 97); border-color:rgba(255,255,255,0.4); }
+
+/* ── CONTENT CARDS (white surface) ── */
+.section-header {
+  display:flex; align-items:center; gap:16px; margin-bottom:32px;
+  padding-bottom:20px; border-bottom:2px solid var(--blue-100);
+}
+.section-icon {
+  width:48px; height:48px; border-radius:14px;
+  background:linear-gradient(135deg, var(--blue-500), var(--blue-600));
+  display:flex; align-items:center; justify-content:center; font-size:22px;
+  box-shadow:var(--shadow-blue); flex-shrink:0;
+}
+.section-title { font-family:var(--font-display); font-size:1.6rem; color:var(--text-900); }
+.section-sub   { font-size:14px; color:var(--text-400); margin-top:2px; }
+
+.mat-card {
+  background:var(--white); border-radius:var(--radius-lg);
+  border:1px solid var(--border); box-shadow:var(--shadow-md);
+  margin-bottom:24px; overflow:hidden;
+}
+.mat-card-body { padding:32px; }
+.mat-card-header {
+  padding:24px 32px; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;
+}
+.mat-card-title { font-size:18px; font-weight:700; color:var(--text-900); }
+.mat-card-sub   { font-size:13px; color:var(--text-400); margin-top:2px; }
+
+/* ── FORM ELEMENTS ── */
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.fg { display:flex; flex-direction:column; gap:7px; text-align:left; }
+.fg.full { grid-column:1/-1; }
+label.field-label {
+  font-size:12px; font-weight:700; color:var(--blue-700);
+  text-transform:uppercase; letter-spacing:0.8px;
+}
+input[type=text], input[type=email], input[type=url], select, textarea {
+  width:100%; padding:13px 16px;
+  border:1.5px solid var(--border-md); border-radius:var(--radius-sm);
+  font-size:15px; font-family:var(--font-body); color:var(--text-900);
+  background:var(--surface); transition:all 0.2s; box-sizing:border-box;
+  outline:none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color:var(--blue-500); background:#fff;
+  box-shadow:0 0 0 3px rgba(37,99,235,0.12);
+}
+input::placeholder, textarea::placeholder { color:var(--text-300); }
+select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748B' d='M6 8L1 3h10z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:40px; }
+select option { color:var(--text-900); background:#fff; }
+textarea { min-height:100px; resize:vertical; }
+
+/* ── TERMS BOX ── */
+.terms-scroll {
+  background:var(--surface-2); border:1.5px solid var(--border-md); border-radius:var(--radius-sm);
+  padding:20px; max-height:240px; overflow-y:auto;
+  font-size:13.5px; color:var(--text-500); line-height:1.7;
+}
+.terms-scroll strong { color:var(--text-900); font-weight:700; }
+.terms-scroll ul { padding-left:20px; margin:8px 0; }
+.terms-scroll li { margin-bottom:5px; }
+.terms-check-row {
+  display:flex; align-items:flex-start; gap:12px; margin-top:14px;
+  cursor:pointer; color:var(--text-700); font-size:14px; line-height:1.5;
+}
+.terms-check-row input[type=checkbox] {
+  width:18px; height:18px; border:2px solid var(--blue-400);
+  border-radius:4px; accent-color:var(--blue-500); flex-shrink:0; margin-top:2px;
+  padding:0;
+}
+
+/* ── BUTTONS ── */
+.btn-primary {
+  padding:13px 28px; background:var(--blue-600); color:#fff;
+  border:none; border-radius:var(--radius-pill); font-size:15px; font-weight:700;
+  font-family:var(--font-body); cursor:pointer; box-shadow:var(--shadow-blue);
+  transition:all 0.2s ease; display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary:hover { background:var(--blue-700); transform:translateY(-1px); box-shadow:0 8px 24px rgba(37,99,235,0.3); }
+.btn-green {
+  padding:13px 28px; background:var(--green-500); color:#fff;
+  border:none; border-radius:var(--radius-pill); font-size:15px; font-weight:700;
+  font-family:var(--font-body); cursor:pointer; box-shadow:var(--shadow-green);
+  transition:all 0.2s ease; display:inline-flex; align-items:center; gap:8px;
+}
+.btn-green:hover { background:var(--green-600); transform:translateY(-1px); }
+.btn-outlined {
+  padding:11px 22px; background:transparent; color:var(--blue-600);
+  border:1.5px solid var(--blue-400); border-radius:var(--radius-pill);
+  font-size:14px; font-weight:600; font-family:var(--font-body); cursor:pointer;
+  transition:all 0.2s ease; display:inline-flex; align-items:center; gap:6px;
+}
+.btn-outlined:hover { background:var(--blue-50); }
+.btn-danger {
+  padding:7px 14px; background:transparent; color:#DC2626;
+  border:1.5px solid #FCA5A5; border-radius:var(--radius-pill);
+  font-size:13px; font-weight:600; font-family:var(--font-body); cursor:pointer;
+  transition:all 0.18s;
+}
+.btn-danger:hover { background:#FEE2E2; border-color:#DC2626; }
+.btn-approve {
+  padding:7px 14px; background:transparent; color:var(--green-600);
+  border:1.5px solid var(--green-400); border-radius:var(--radius-pill);
+  font-size:13px; font-weight:600; font-family:var(--font-body); cursor:pointer;
+  transition:all 0.18s;
+}
+.btn-approve:hover { background:var(--green-50); border-color:var(--green-600); }
+.btn-edit {
+  padding:7px 14px; background:transparent; color:var(--blue-600);
+  border:1.5px solid var(--blue-100); border-radius:var(--radius-pill);
+  font-size:13px; font-weight:600; font-family:var(--font-body); cursor:pointer;
+  transition:all 0.18s;
+}
+.btn-edit:hover { background:var(--blue-50); border-color:var(--blue-300,#93C5FD); }
+/* Prevent nav/buttons shrinking and ensure images don't overflow */
+.nav-btn, .nav-cta { flex-shrink:0; line-height:1; }
+.btn-primary, .btn-green, .btn-outlined, .btn-danger, .btn-approve, .btn-edit { line-height:1; }
+img { max-width:100%; height:auto; display:block; }
+.btn-loading { pointer-events:none; opacity:0.75; }
+
+/* ── BADGES ── */
+.chip {
+  display:inline-flex; align-items:center; padding:4px 12px;
+  border-radius:var(--radius-pill); font-size:12px; font-weight:700; letter-spacing:0.3px;
+}
+.chip-blue   { background:var(--blue-100);  color:var(--blue-700);  }
+.chip-green  { background:var(--green-100); color:var(--green-600); }
+.chip-yellow { background:#FEF3C7; color:#92400E; }
+.chip-red    { background:#FEE2E2; color:#DC2626;  }
+
+/* ── SEGMENTED TABS ── */
+.tab-bar {
+  display:flex; background:var(--surface-2); border:1.5px solid var(--border-md);
+  padding:4px; border-radius:var(--radius-pill); margin-bottom:28px; gap:4px;
+  overflow-x:auto; scrollbar-width:none;
+}
+.tab-bar::-webkit-scrollbar { display:none; }
+.tab-btn {
+  flex:1; min-width:max-content; padding:10px 20px; border-radius:var(--radius-pill);
+  border:none; cursor:pointer; font-size:13.5px; font-weight:600;
+  font-family:var(--font-body); color:var(--text-400); background:transparent;
+  transition:all 0.25s ease; white-space:nowrap;
+}
+.tab-btn.active {
+  background:var(--white); color:var(--blue-700);
+  box-shadow:var(--shadow-sm); border:1px solid var(--border);
+}
+.tab-btn:hover:not(.active) { color:var(--text-700); background:rgba(37,99,235,0.04); }
+
+/* ── TABLES ── */
+.table-wrap { overflow-x:auto; border-radius:var(--radius-md); border:1px solid var(--border); }
+table { width:100%; border-collapse:collapse; font-size:14px; text-align:left; min-width:640px; }
+thead { background:var(--blue-900); }
+thead th {
+  padding:14px 20px; font-weight:700; color:rgba(255,255,255,0.85);
+  font-size:12px; text-transform:uppercase; letter-spacing:1.2px; white-space:nowrap;
+}
+thead th:first-child { border-radius:var(--radius-md) 0 0 0; }
+thead th:last-child  { border-radius:0 var(--radius-md) 0 0; }
+tbody tr { border-bottom:1px solid var(--border); transition:background 0.15s; }
+tbody tr:hover { background:var(--blue-50); }
+tbody tr:last-child { border-bottom:none; }
+tbody td { padding:14px 20px; color:var(--text-700); vertical-align:middle; }
+
+/* ── MEMBER CARDS ── */
+.hierarchy-group { margin-bottom:52px; }
+.group-banner {
+  display:flex; align-items:center; gap:14px; margin-bottom:22px;
+  padding:18px 24px; background:linear-gradient(135deg, var(--blue-900) 0%, var(--blue-700) 100%);
+  border-radius:var(--radius-md); position:relative; overflow:hidden;
+}
+.group-banner::after {
+  content:''; position:absolute; right:-20px; top:-20px;
+  width:120px; height:120px; border-radius:50%;
+  background:rgba(255,255,255,0.05); pointer-events:none;
+}
+.group-banner-emoji { font-size:28px; }
+.group-banner-title { font-family:var(--font-display); font-size:1.25rem; color:#fff; flex:1; }
+.group-banner-count {
+  background:var(--green-500); color:#fff; font-size:12px; font-weight:700;
+  padding:4px 14px; border-radius:var(--radius-pill); white-space:nowrap;
+  box-shadow:var(--shadow-green);
+}
+
+.member-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:18px; }
+.member-card {
+  background:var(--white); border:1px solid var(--border);
+  border-radius:var(--radius-lg); padding:28px 18px; box-shadow:var(--shadow-sm);
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  transition:all 0.22s ease; position:relative; overflow:hidden;
+}
+.member-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:4px;
+  background:linear-gradient(90deg, var(--blue-500), var(--green-500));
+}
+.member-card:hover { transform:translateY(-4px); box-shadow:var(--shadow-lg); border-color:var(--blue-100); }
+.member-avatar {
+  width:88px; height:88px; border-radius:50%;
+  background:var(--surface-2);
+  border:3px solid var(--blue-100);
+  margin-bottom:16px; background-size:cover; background-position:center;
+  display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-display); font-size:2rem; color:var(--blue-600);
+  box-shadow:0 4px 16px rgba(37,99,235,0.15); flex-shrink:0;
+  transition:border-color 0.2s;
+}
+.member-card:hover .member-avatar { border-color:var(--blue-400); }
+.member-name { font-weight:700; font-size:15px; color:var(--text-900); margin-bottom:6px; line-height:1.3; }
+.member-pos-chip { margin-bottom:10px; }
+.member-meta  { font-size:12px; color:var(--text-400); margin-bottom:12px; }
+.member-bio {
+  font-size:12.5px; color:var(--text-500); line-height:1.6; text-align:left;
+  background:var(--surface-2); padding:12px 14px; border-radius:var(--radius-sm);
+  width:100%; border:1px solid var(--border); font-style:italic; margin-top:auto;
+}
+.member-portfolio {
+  font-size:12.5px; color:var(--blue-600); text-decoration:none; font-weight:600;
+  display:inline-flex; align-items:center; gap:4px; margin-bottom:10px;
+  padding:5px 12px; border-radius:var(--radius-pill); background:var(--blue-50);
+  transition:background 0.15s;
+}
+.member-portfolio:hover { background:var(--blue-100); }
+
+/* ── ADMIN HEADER ── */
+.admin-topbar {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius-lg);
+  padding:28px 36px; margin-bottom:32px; display:flex; align-items:center;
+  justify-content:space-between; flex-wrap:wrap; gap:20px; box-shadow:var(--shadow-md);
+}
+.admin-topbar-title { font-family:var(--font-display); font-size:1.5rem; color:var(--text-900); }
+.admin-topbar-sub   { font-size:13.5px; color:var(--text-400); margin-top:4px; }
+
+/* TOGGLE */
+.toggle-row { display:flex; align-items:center; gap:10px; font-weight:600; font-size:14px; color:var(--text-700); }
+.toggle { position:relative; width:52px; height:28px; cursor:pointer; flex-shrink:0; }
+.toggle input { opacity:0; width:0; height:0; }
+.toggle-track { position:absolute; inset:0; background:#CBD5E1; border-radius:14px; transition:0.25s; }
+.toggle-track::before {
+  content:''; position:absolute; height:22px; width:22px; left:3px; bottom:3px;
+  background:#fff; border-radius:50%; transition:0.25s; box-shadow:var(--shadow-sm);
+}
+.toggle input:checked + .toggle-track { background:var(--green-500); }
+.toggle input:checked + .toggle-track::before { transform:translateX(24px); }
+
+/* ── STATS ── */
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:16px; margin-bottom:28px; }
+.stat-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius-md);
+  padding:24px 20px; text-align:center; box-shadow:var(--shadow-sm);
+  position:relative; overflow:hidden;
+}
+.stat-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:3px;
+}
+.stat-card.blue::before  { background:var(--blue-500); }
+.stat-card.green::before { background:var(--green-500); }
+.stat-card.yellow::before { background:#F59E0B; }
+.stat-card.red::before   { background:#EF4444; }
+.stat-n { font-family:var(--font-display); font-size:2.2rem; color:var(--text-900); line-height:1; margin-bottom:8px; }
+.stat-l { font-size:12px; color:var(--text-400); font-weight:700; text-transform:uppercase; letter-spacing:1px; }
+
+/* ── GATE ── */
+.gate-wrap { max-width:480px; margin:0 auto; padding-top:40px; }
+.gate-card {
+  background:var(--white); border:1px solid var(--border); border-radius:var(--radius-xl);
+  padding:48px 40px; box-shadow:var(--shadow-xl); text-align:center;
+}
+.gate-wrap { padding:28px 16px; }
+#admin-gate .gate-card input { width:100%; box-sizing:border-box; }
+#admin-gate .gate-card button { width:100%; }
+/* Admin specific font */
+#admin-gate, #admin-panel { font-family: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
+#admin-gate .gate-card input[type=password], #admin-panel input[type=text], #admin-panel input[type=password] {
+  padding:10px 12px; font-size:14px; border-radius:8px; border:1.5px solid var(--border-md); background:var(--surface); outline:none;
+}
+#admin-gate .gate-card input[type=password]:focus, #admin-panel input[type=text]:focus, #admin-panel input[type=password]:focus {
+  border-color:var(--blue-500); box-shadow:0 0 0 4px rgba(37,99,235,0.08);
+}
+.gate-logo {
+  width:80px; height:80px; border-radius:20px; margin:0 auto 24px;
+  background:linear-gradient(135deg, var(--blue-500), var(--blue-700));
+  display:flex; align-items:center; justify-content:center; font-size:36px;
+  box-shadow:var(--shadow-blue);
+}
+.gate-title { font-family:var(--font-display); font-size:1.8rem; color:var(--text-900); margin-bottom:10px; }
+.gate-sub   { font-size:14.5px; color:var(--text-400); margin-bottom:32px; line-height:1.6; }
+.err-box {
+  background:#FEE2E2; border:1px solid #FCA5A5; color:#DC2626;
+  border-radius:var(--radius-sm); padding:12px 16px; font-size:14px;
+  margin-top:16px; display:none; text-align:left; font-weight:500; border-radius:var(--radius-sm);
+}
+.err-box.show { display:block; animation:scaleIn 0.2s ease; }
+
+/* ── TOAST ── */
+#toast {
+  position:fixed; bottom:28px; right:28px;
+  background:var(--blue-900); color:#fff;
+  padding:14px 22px; border-radius:var(--radius-pill);
+  font-size:14.5px; font-weight:600; box-shadow:var(--shadow-xl);
+  z-index:9999; transform:translateY(80px); opacity:0;
+  transition:all 0.35s cubic-bezier(0.1,0.8,0.3,1);
+  display:flex; align-items:center; gap:10px; border-left:4px solid var(--green-400);
+}
+#toast.show { transform:translateY(0); opacity:1; }
+#toast.err  { border-left-color:#EF4444; }
+
+/* ── SUCCESS ── */
+.success-wrap { text-align:center; padding:56px 24px; }
+.success-icon {
+  width:100px; height:100px; border-radius:50%; margin:0 auto 24px;
+  background:linear-gradient(135deg, var(--green-400), var(--green-600));
+  display:flex; align-items:center; justify-content:center; font-size:44px;
+  box-shadow:var(--shadow-green); animation:scaleIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+.success-title { font-family:var(--font-display); font-size:2rem; color:var(--text-900); margin-bottom:12px; }
+.success-sub   { color:var(--text-400); font-size:1rem; max-width:420px; margin:0 auto 32px; line-height:1.6; }
+
+/* ── EMPTY ── */
+.empty { text-align:center; padding:64px 20px; color:var(--text-300); }
+.empty-icon { font-size:56px; margin-bottom:16px; }
+.empty-text { font-size:15px; color:var(--text-400); }
+
+/* ── FOOTER ── */
+footer {
+  text-align:center; padding:40px 20px; color:var(--text-400);
+  font-size:13px; border-top:1px solid var(--border); position:relative; z-index:10;
+}
+footer .footer-logo {
+  display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:12px;
+}
+footer .footer-logo img { width:32px; height:32px; opacity:0.7; }
+footer strong { color:var(--text-700); font-weight:700; }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px) {
+  body::before { height:360px; }
+  .hdr { padding:0 16px; height:64px; }
+  .logo-name { font-size:16px; }
+  .logo-tag  { font-size:10px; }
+  main { padding:0 16px 60px; }
+  .hero { padding:44px 16px 56px; }
+  .hero h1 { font-size:2rem; }
+  .hero-logo-wrap { width:110px; height:110px; border-radius:22px; }
+  .hero-logo-wrap img { width:86px; height:86px; }
+  .mat-card-body, .mat-card-header { padding:20px; }
+  .gate-card { padding:32px 24px; }
+  .form-grid { grid-template-columns:1fr; }
+  .member-grid { grid-template-columns:1fr 1fr; gap:12px; }
+  .member-card { padding:20px 14px; }
+  .member-avatar { width:68px; height:68px; font-size:1.6rem; }
+  .admin-topbar { flex-direction:column; align-items:flex-start; padding:20px; }
+  .nav { overflow-x:auto; scrollbar-width:none; gap:2px; }
+  .nav-btn { font-size:12px; padding:7px 12px; }
+  #toast { left:16px; right:16px; bottom:16px; border-radius:var(--radius-md); justify-content:center; }
+  .stats-row { grid-template-columns:1fr 1fr; }
+  .hero-stats { gap:10px; }
+  .hero-stat { padding:10px 16px; }
+  .group-banner { padding:16px 18px; }
+  table { min-width:580px; }
+}
+@media(max-width:480px) {
+  .member-grid { grid-template-columns:1fr; }
+  .nav { flex-wrap:nowrap; overflow-x:auto; padding-bottom:4px; width:100vw; margin-left:-16px; padding-left:16px; }
+  .hdr { flex-wrap:wrap; height:auto; padding:12px 16px; gap:10px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+  <img src="https://raw.githubusercontent.com/SadatPro/img/refs/heads/main/esrc_logo.png" alt="ESRC" class="load-logo">
+  <div class="spinner"></div>
+  <div class="load-text">ESRC Members Portal</div>
+  <div class="load-sub">2026 – 2027</div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr">
+    <div class="logo" onclick="showPage('home')">
+      <div class="logo-badge">
+        <img src="https://raw.githubusercontent.com/SadatPro/img/refs/heads/main/esrc_logo.png" alt="ESRC Logo">
+      </div>
+      <div>
+        <div class="logo-name">ESRC Portal</div>
+        <span class="logo-tag">Members 2026–27</span>
+      </div>
+    </div>
+    <nav class="nav">
+      <button class="nav-cta" onclick="showPage('apply')"><i class="fa-solid fa-pen-to-square" aria-hidden="true" style="margin-right:8px;"></i>Apply Now</button>
+      <button class="nav-btn" onclick="showPage('members')"><i class="fa-solid fa-users" aria-hidden="true" style="margin-right:8px;"></i>Members</button>
+      <button class="nav-btn" onclick="showPage('guidelines')"><i class="fa-solid fa-file-lines" aria-hidden="true" style="margin-right:8px;"></i>Guidelines</button>
+      <button class="nav-btn" onclick="showPage('admin')"><i class="fa-solid fa-shield-halved" aria-hidden="true" style="margin-right:8px;"></i>Admin</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ HOME ══ -->
+<div id="page-home" class="page active">
+  <div class="hero">
+    <div class="hero-logo-wrap">
+      <img src="https://raw.githubusercontent.com/SadatPro/img/refs/heads/main/esrc_logo.png" alt="ESRC Logo">
+    </div>
+    <div class="hero-eyebrow"><span></span>Recruitment 2026 – 2027<span></span></div>
+    <h1>Embedded System<br>Research <span class="accent">Center</span></h1>
+    <p>Join Bangladesh's premier embedded systems research community. Apply for leadership and executive positions and help shape the future of ESRC.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="hero-stat-n">4</div><div class="hero-stat-l">Leadership Seats</div></div>
+      <div class="hero-stat"><div class="hero-stat-n">3</div><div class="hero-stat-l">GS Positions</div></div>
+      <div class="hero-stat"><div class="hero-stat-n">46</div><div class="hero-stat-l">Total Openings</div></div>
+      <div class="hero-stat"><div class="hero-stat-n" id="hero-approved">—</div><div class="hero-stat-l">Members So Far</div></div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn-hero-p" onclick="showPage('apply')"><i class="fa-solid fa-pen-to-square" style="margin-right:8px;"></i>Apply for a Position</button>
+      <button class="btn-hero-o" onclick="showPage('members')"><i class="fa-solid fa-users" style="margin-right:8px;"></i>View Current Members</button>
+    </div>
+  </div>
+
+  <!-- POSITIONS PREVIEW -->
+  <div style="margin-top:-20px;">
+    <div class="mat-card">
+      <div class="mat-card-header">
+        <div>
+          <div class="mat-card-title">Open Positions — 2026–2027</div>
+          <div class="mat-card-sub">46 total openings across 10 divisions. Apply before the deadline.</div>
+        </div>
+        <button class="btn-green" onclick="showPage('apply')">Apply Now →</button>
+      </div>
+      <div class="mat-card-body">
+        <div id="position-preview-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px;">
+          <!-- Position preview cards injected by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APPLICATION ══ -->
+<div id="page-apply" class="page">
+    <div style="padding:48px 0 32px;">
+    <div class="section-header">
+      <div class="section-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+      <div>
+        <div class="section-title">Apply for a Position</div>
+        <div class="section-sub">Fill out the form below. All submissions are reviewed by the admin team.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mat-card" id="apply-wrapper" style="max-width:780px; margin:0 auto;">
+    <div class="mat-card-body">
+      <div class="form-grid">
+        <div class="fg"><label class="field-label">Full Name *</label><input type="text" id="ap-name" placeholder="Your full name"/></div>
+        <div class="fg"><label class="field-label">Student ID *</label><input type="text" id="ap-sid" placeholder="e.g. 241-15-519"/></div>
+        <div class="fg"><label class="field-label">Email</label><input type="email" id="ap-email" placeholder="name@diu.edu.bd"/></div>
+        <div class="fg"><label class="field-label">Department</label><input type="text" id="ap-dept" placeholder="e.g. CSE"/></div>
+        <div class="fg"><label class="field-label">Batch</label><input type="text" id="ap-batch" placeholder="e.g. Batch 65"/></div>
+        <div class="fg"><label class="field-label">Profile Photo URL</label><input type="url" id="ap-image" placeholder="https://example.com/photo.jpg"/></div>
+        <div class="fg"><label class="field-label">Portfolio / GitHub / LinkedIn</label><input type="url" id="ap-portfolio" placeholder="https://..."/></div>
+
+        <div class="fg full"><label class="field-label">Target Position *</label>
+          <select id="ap-pos">
+            <option value="">— Select a Position —</option>
+            <optgroup label="🏆 Top Leadership">
+              <option value="President">President</option>
+              <option value="Vice President - 1">Vice President - 1</option>
+              <option value="Vice President - 2">Vice President - 2</option>
+              <option value="Chief of Staff">Chief of Staff</option>
+            </optgroup>
+            <optgroup label="💼 General Secretary Panel">
+              <option value="General Secretary">General Secretary (GS)</option>
+              <option value="Assistant General Secretary - 1">Assistant General Secretary - 1</option>
+              <option value="Assistant General Secretary - 2">Assistant General Secretary - 2</option>
+            </optgroup>
+            <optgroup label="🤝 Membership Development">
+              <option value="Membership Development Coordinator">Membership Development Coordinator</option>
+              <option value="Membership Development Executive">Membership Development Executive</option>
+            </optgroup>
+            <optgroup label="⚙️ Organizing">
+              <option value="Organizing Secretary">Organizing Secretary</option>
+              <option value="Assistant Organizing Secretary">Assistant Organizing Secretary</option>
+              <option value="Organizing Executive">Organizing Executive</option>
+            </optgroup>
+            <optgroup label="🏢 Office">
+              <option value="Office Secretary">Office Secretary</option>
+              <option value="Assistant Office Secretary">Assistant Office Secretary</option>
+              <option value="Office Executive">Office Executive</option>
+            </optgroup>
+            <optgroup label="📱 Media & Press">
+              <option value="Media Secretary">Media Secretary</option>
+              <option value="Assistant Media Secretary">Assistant Media Secretary</option>
+              <option value="Media Additional Executive">Media Additional Executive</option>
+              <option value="Press Secretary">Press Secretary</option>
+              <option value="Assistant Press Secretary">Assistant Press Secretary</option>
+            </optgroup>
+            <optgroup label="👩‍💼 Women's Division">
+              <option value="Women's Secretary">Women's Secretary</option>
+              <option value="Joint Women's Secretary">Joint Women's Secretary</option>
+            </optgroup>
+            <optgroup label="💰 Finance">
+              <option value="Treasurer">Treasurer</option>
+              <option value="Assistant Treasurer">Assistant Treasurer</option>
+            </optgroup>
+            <optgroup label="🔬 Research & Development">
+              <option value="Research & Development Secretary">R&D Secretary</option>
+              <option value="Research & Development Executive">R&D Executive</option>
+            </optgroup>
+            <optgroup label="🎨 Design, Video & Technical">
+              <option value="Graphics Designer">Graphics Designer</option>
+              <option value="Assistant Graphics Designer">Assistant Graphics Designer</option>
+              <option value="Video Editor">Video Editor</option>
+              <option value="Technical Executive">Technical Executive</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="fg full">
+          <label class="field-label">Motivation / Skills / Bio</label>
+          <textarea id="ap-bio" placeholder="Describe your motivation, relevant skills, past experience, and why you're a great fit..."></textarea>
+        </div>
+
+        <div class="fg full">
+          <label class="field-label" style="font-size:13px; color:var(--blue-700); text-transform:none; letter-spacing:0; font-weight:700; margin-bottom:10px;">Terms & Conditions *</label>
+          <div class="terms-scroll">
+            <strong>১. সাধারণ যোগ্যতা ও শর্তাবলী</strong><br>
+            কমিটির যেকোনো পদে আবেদনের জন্য প্রার্থীকে অবশ্যই ESRC-এর একজন সক্রিয় সদস্য হতে হবে।<br><br>
+            <strong>কার্যনির্বাহী পরিষদ পদে অংশগ্রহণের বিশেষ শর্ত:</strong><br>
+            <ul>
+              <li>পূর্বে সংগঠনে কাজ করেছে এমন সদস্যরা স্বাভাবিক নিয়মে কার্যনির্বাহী পরিষদে আবেদন করতে পারবে।</li>
+              <li>নতুনভাবে যোগদানকারী সদস্যদের (ব্যাচ ৬৬ থেকে ৬৩) জন্যও পদে আবেদনের সুযোগ থাকবে।</li>
+              <li>নতুন সদস্যদের ক্ষেত্রে অন্তত একটি শর্ত পূরণ করতে হবে: অন্য কোন সংগঠনের পূর্ব অভিজ্ঞতা <strong>অথবা</strong> সংগঠন, নেতৃত্ব বা প্রযুক্তিতে Exceptional Skill।</li>
+            </ul>
+            <strong>শীর্ষ পদের জন্য অতিরিক্ত যোগ্যতা (President, GS, VP):</strong><br>
+            ১. ন্যূনতম ১–২ বছরের সাংগঠনিক অভিজ্ঞতা।<br>
+            ২. ESRC-এর বিগত কার্যক্রমে প্রত্যক্ষ অবদান।<br>
+            ৩. কমপক্ষে ২টি সম্পন্ন প্রজেক্ট বা নিচের যেকোনো একটিতে দক্ষতা:<br>
+            <ul>
+              <li>3D CAD Design · Circuit Designing · Graphics Designing</li>
+              <li>C Programming · Web Development · Backend Technology</li>
+              <li>Mobile App Development</li>
+            </ul>
+          </div>
+          <label class="terms-check-row">
+            <input type="checkbox" id="ap-terms"/>
+            <span>আমি উপরের সকল শর্তাবলী পড়েছি এবং মেনে নিচ্ছি।</span>
+          </label>
+        </div>
+      </div>
+
+      <div style="margin-top:32px; display:flex; gap:14px; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn-outlined" onclick="resetApplyForm()">Clear Form</button>
+        <button class="btn-primary" style="min-width:200px;" id="btn-apply" onclick="submitApplication()">Submit Application →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mat-card" id="apply-closed-msg" style="display:none; max-width:540px; margin:0 auto; text-align:center;">
+    <div class="mat-card-body">
+      <div class="empty">
+        <div class="empty-icon">🛑</div>
+        <div class="mat-card-title" style="margin-bottom:10px;">Applications Closed</div>
+        <div class="empty-text">The application window is currently closed. Please check back later or contact an administrator.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mat-card" id="apply-success" style="display:none; max-width:540px; margin:0 auto;">
+    <div class="mat-card-body">
+      <div class="success-wrap">
+        <div class="success-icon">✓</div>
+        <div class="success-title">Application Submitted!</div>
+        <p class="success-sub">Your application is now under review. You will be notified once processed by the admin team.</p>
+        <button class="btn-primary" onclick="resetApplyForm()">Submit Another Application</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MEMBERS ══ -->
+<div id="page-members" class="page">
+  <div style="padding:48px 0 32px;">
+    <div class="section-header">
+      <div class="section-icon"><i class="fa-solid fa-users"></i></div>
+      <div>
+        <div class="section-title">Members Directory</div>
+        <div class="section-sub">Approved committee members for ESRC 2026–2027, organized by division.</div>
+      </div>
+    </div>
+  </div>
+  <div id="members-body"></div>
+</div>
+
+<!-- ══ GUIDELINES ══ -->
+<div id="page-guidelines" class="page">
+  <div style="padding:48px 0 32px;">
+    <div class="section-header">
+      <div class="section-icon"><i class="fa-solid fa-file-lines"></i></div>
+      <div>
+        <div class="section-title">ESRC Guidelines</div>
+        <div class="section-sub">Official rules, regulations, and eligibility criteria for the 2026–2027 committee.</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex; justify-content:flex-end; margin-bottom:16px;">
+    <a href="https://docs.google.com/document/d/1d46FXWa8FoVuqKWHoZFdBOtPES-SGhhxRwt_Gz3JsQ4/export?format=pdf"
+       class="btn-primary" style="text-decoration:none;">⬇️ Download PDF</a>
+  </div>
+  <div class="mat-card" style="padding:0; overflow:hidden; height:75vh;">
+    <iframe src="https://docs.google.com/document/d/1d46FXWa8FoVuqKWHoZFdBOtPES-SGhhxRwt_Gz3JsQ4/preview"
+            width="100%" height="100%" style="border:none; background:#fff; display:block;"></iframe>
+  </div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="page-admin" class="page">
+
+  <div id="admin-gate" class="gate-wrap">
+    <div class="gate-card">
+      <div class="gate-logo"><i class="fa-solid fa-shield-halved" style="font-size:28px;"></i></div>
+      <div class="gate-title">Admin Access</div>
+      <p class="gate-sub">Enter the admin password to manage applications and approved members.</p>
+      <div class="fg" style="margin-bottom:20px; text-align:left;">
+        <label class="field-label">Password</label>
+        <input type="password" id="admin-pass" placeholder="Enter password…" onkeydown="if(event.key==='Enter')adminLogin()"/>
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="adminLogin()">Log In →</button>
+      <div class="err-box" id="admin-err"></div>
+    </div>
+  </div>
+
+  <div id="admin-panel" style="display:none;">
+    <div style="padding:40px 0 20px;">
+      <div class="section-header">
+        <div class="section-icon"><i class="fa-solid fa-gear"></i></div>
+        <div>
+          <div class="section-title">Control Center</div>
+          <div class="section-sub">Manage applications, approve members, and control portal settings.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-topbar">
+      <div>
+        <div class="admin-topbar-title">Portal Settings</div>
+        <div class="admin-topbar-sub">Toggle application visibility and manage member data.</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:24px; flex-wrap:wrap;">
+        <div class="toggle-row">
+          <label class="toggle">
+            <input type="checkbox" id="reg-toggle" onchange="toggleRegistration()">
+            <div class="toggle-track"></div>
+          </label>
+          <span>Applications Open</span>
+        </div>
+        <button class="btn-danger" onclick="adminLogout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="stats-row" id="admin-stats"></div>
+
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="switchATab('applications',this)">
+        Applications <span id="atab-apps" style="background:var(--blue-100);color:var(--blue-700);padding:2px 8px;border-radius:10px;font-size:12px;margin-left:6px;">0</span>
+      </button>
+      <button class="tab-btn" onclick="switchATab('members',this)">
+        Approved Members <span id="atab-members" style="background:var(--green-100);color:var(--green-600);padding:2px 8px;border-radius:10px;font-size:12px;margin-left:6px;">0</span>
+      </button>
+    </div>
+
+    <!-- APPLICATIONS TAB -->
+    <div id="atab-applications">
+      <div class="mat-card">
+        <div class="mat-card-header">
+          <div>
+            <div class="mat-card-title">All Applications</div>
+            <div class="mat-card-sub">Review, approve, or reject submitted applications.</div>
+          </div>
+          <button class="btn-outlined" onclick="downloadApplicationPDF()"><i class="fa-solid fa-file-pdf" style="margin-right:8px;"></i>Export PDF</button>
+        </div>
+        <div class="mat-card-body" style="padding-top:20px;">
+          <div style="display:flex; gap:12px; margin-bottom:20px; flex-wrap:wrap;">
+            <input type="text" id="app-search" placeholder="Search by name, ID, position…" oninput="filterApps()" style="flex:1; min-width:200px;"/>
+            <select id="filter-status" onchange="filterApps()" style="min-width:160px;">
+              <option value="">All Status</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Photo</th><th>Name & ID</th><th>Position</th>
+                  <th>Dept / Batch</th><th>Portfolio</th><th>Status</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="apps-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBERS TAB -->
+    <div id="atab-members" style="display:none;">
+      <div class="mat-card">
+        <div class="mat-card-header">
+          <div>
+            <div class="mat-card-title">Approved Members</div>
+            <div class="mat-card-sub">All approved committee members ordered by hierarchy.</div>
+          </div>
+          <button class="btn-outlined" onclick="downloadMemberPDF()"><i class="fa-solid fa-file-pdf" style="margin-right:8px;"></i>Export PDF</button>
+        </div>
+        <div class="mat-card-body" style="padding-top:20px;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>Photo</th><th>Name</th><th>Student ID</th><th>Position</th><th>Dept</th><th>Batch</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="members-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div id="toast"></div>
+
+<footer>
+  <div class="footer-logo">
+    <img src="https://raw.githubusercontent.com/SadatPro/img/refs/heads/main/esrc_logo.png" alt="ESRC">
+    <strong>ESRC — Embedded System Research Center</strong>
+  </div>
+  Members Portal &nbsp;·&nbsp; 2026–2027 &nbsp;·&nbsp; Daffodil International University
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════
+const SUPABASE_URL     = 'https://pxqruwscthmedqmnaruz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_58wOpVLaXUajnX0fUdtWPQ_ByhqfzXd';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const ADMIN_PASS = 'admin123';
+
+const POSITION_HIERARCHY = [
+  { label:'Top Leadership',           emoji:'🏆', positions:['President','Vice President - 1','Vice President - 2','Chief of Staff'] },
+  { label:'General Secretary Panel',  emoji:'💼', positions:['General Secretary','Assistant General Secretary - 1','Assistant General Secretary - 2'] },
+  { label:'Membership Development',   emoji:'🤝', positions:['Membership Development Coordinator','Membership Development Executive'] },
+  { label:'Organizing',               emoji:'⚙️', positions:['Organizing Secretary','Assistant Organizing Secretary','Organizing Executive'] },
+  { label:'Office',                   emoji:'🏢', positions:['Office Secretary','Assistant Office Secretary','Office Executive'] },
+  { label:'Media & Press',            emoji:'📱', positions:['Media Secretary','Assistant Media Secretary','Media Additional Executive','Press Secretary','Assistant Press Secretary'] },
+  { label:"Women's Division",         emoji:'👩‍💼', positions:["Women's Secretary","Joint Women's Secretary"] },
+  { label:'Finance & Coordination',   emoji:'💰', positions:['Treasurer','Assistant Treasurer'] },
+  { label:'Research & Development',   emoji:'🔬', positions:['Research & Development Secretary','Research & Development Executive'] },
+  { label:'Design, Video & Technical',emoji:'🎨', positions:['Graphics Designer','Assistant Graphics Designer','Video Editor','Technical Executive'] },
+];
+
+const POSITION_PREVIEW = [
+  { emoji:'🏆', label:'Top Leadership',   roles:'President · VP (×2) · Chief of Staff',          count:4  },
+  { emoji:'💼', label:'GS Panel',         roles:'General Secretary · AGS (×2)',                   count:3  },
+  { emoji:'🤝', label:'Membership Dev',   roles:'Coordinator · Executive (×5)',                   count:6  },
+  { emoji:'⚙️', label:'Organizing',       roles:'Secretary · Asst. Secretary · Executive (×5)',   count:7  },
+  { emoji:'🏢', label:'Office',           roles:'Secretary · Asst. Secretary · Executive (×3)',   count:5  },
+  { emoji:'📱', label:'Media & Press',    roles:'Media · Press · Executives (×2)',                count:6  },
+  { emoji:'👩‍💼', label:"Women's Division", roles:'Secretary · Joint Secretary',                    count:2  },
+  { emoji:'💰', label:'Finance',          roles:'Treasurer · Assistant Treasurer',                count:2  },
+  { emoji:'🔬', label:'R&D',             roles:'Secretary · Executive (×5)',                      count:6  },
+  { emoji:'🎨', label:'Design & Tech',    roles:'Graphics · Video · Technical Executive (×2)',    count:5  },
+];
+
+function buildPositionPreviewCards() {
+  return POSITION_PREVIEW.map(p => `
+    <div style="display:flex;align-items:flex-start;gap:14px;padding:16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border); transition:background 0.15s;" onmouseenter="this.style.background='var(--blue-50)'" onmouseleave="this.style.background='var(--surface-2)'">
+      <div style="font-size:26px;flex-shrink:0;margin-top:2px;"><i class="fa-solid fa-briefcase" aria-hidden="true"></i></div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;color:var(--text-900);font-size:14px;margin-bottom:4px;">${p.label}</div>
+        <div style="font-size:12px;color:var(--text-400);line-height:1.5;">${p.roles}</div>
+      </div>
+      <div style="background:var(--blue-100);color:var(--blue-700);font-size:12px;font-weight:800;padding:3px 10px;border-radius:10px;flex-shrink:0;">${p.count}</div>
+    </div>`).join('');
+}
+
+let candidates = [];
+let registrationOpen = true;
+let lastHash = '';
+
+// ── INIT ─────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  await fetchData();
+  const loader = document.getElementById('loading-overlay');
+  loader.style.opacity = '0';
+  setTimeout(() => loader.style.display = 'none', 500);
+  const previewGrid = document.getElementById('position-preview-grid');
+  if (previewGrid) previewGrid.innerHTML = buildPositionPreviewCards();
+  setInterval(fetchData, 4000);
+});
+
+async function fetchData() {
+  try {
+    const [{ data: settings }, { data: cData }] = await Promise.all([
+      sb.from('election_settings').select('*').single(),
+      sb.from('candidates').select('*')
+    ]);
+
+    const hash = JSON.stringify({ settings, cData });
+    if (hash === lastHash) return;
+    lastHash = hash;
+
+    if (settings) {
+      registrationOpen = settings.registration_open !== false;
+      updateApplyUI();
+      const t = document.getElementById('reg-toggle');
+      if (t) t.checked = registrationOpen;
+    }
+
+    if (cData) {
+      candidates = cData.map(c => ({
+        id: c.id, name: c.full_name, sid: c.student_id,
+        position: c.target_position, dept: c.department, batch: c.batch,
+        bio: c.bio, imageUrl: c.image_url, portfolioLink: c.portfolio_link,
+        email: c.email,
+        isApproved: c.is_approved === true,
+        isRejected: c.is_rejected === true,
+      }));
+    }
+
+    const approvedCount = candidates.filter(c => c.isApproved).length;
+    const heroEl = document.getElementById('hero-approved');
+    if (heroEl) heroEl.textContent = approvedCount;
+
+    const activePage = document.querySelector('.page.active');
+    if (!activePage) return;
+    const id = activePage.id;
+    if (id === 'page-members') renderMembersPage();
+    if (id === 'page-admin' && document.getElementById('admin-panel').style.display !== 'none') {
+      renderAdminStats(); renderAppsTable(); renderMembersTable();
+    }
+
+  } catch (e) { console.error(e); }
+}
+
+function updateApplyUI() {
+  const w = document.getElementById('apply-wrapper');
+  const c = document.getElementById('apply-closed-msg');
+  const s = document.getElementById('apply-success');
+  if (!w || !c) return;
+  const isSuccess = s && s.style.display !== 'none';
+  if (registrationOpen) {
+    w.style.display = isSuccess ? 'none' : '';
+    c.style.display = 'none';
+  } else {
+    w.style.display = 'none';
+    if (!isSuccess) c.style.display = 'block';
+  }
+}
+
+// ── NAVIGATION ────────────────────────────────
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+  const el = document.getElementById('page-' + p);
+  if (el) el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-nav'));
+  if (p === 'members')    renderMembersPage();
+  if (p === 'admin')      { renderAdminStats(); renderAppsTable(); renderMembersTable(); }
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
+// ── APPLY ─────────────────────────────────────
+async function submitApplication() {
+  const name     = document.getElementById('ap-name').value.trim();
+  const sid      = document.getElementById('ap-sid').value.trim();
+  const email    = document.getElementById('ap-email').value.trim();
+  const dept     = document.getElementById('ap-dept').value.trim();
+  const batch    = document.getElementById('ap-batch').value.trim();
+  const imageUrl = document.getElementById('ap-image').value.trim();
+  const portfolio= document.getElementById('ap-portfolio').value.trim();
+  const pos      = document.getElementById('ap-pos').value;
+  const bio      = document.getElementById('ap-bio').value.trim();
+  const terms    = document.getElementById('ap-terms');
+
+  if (!name || !sid) { toast('Name and Student ID are required.', true); return; }
+  if (!pos)          { toast('Please select a position.', true); return; }
+  if (!terms.checked){ toast('Please agree to the terms and conditions.', true); return; }
+
+  setBtnLoading('btn-apply', true);
+  const { error } = await sb.from('candidates').insert([{
+    full_name:name, student_id:sid, email:email, department:dept, batch:batch,
+    image_url:imageUrl, bio:bio, portfolio_link:portfolio,
+    target_position:pos, is_approved:false
+  }]);
+
+  setBtnLoading('btn-apply', false);
+  if (error) { toast(error.message, true); return; }
+
+  document.getElementById('apply-wrapper').style.display = 'none';
+  document.getElementById('apply-closed-msg').style.display = 'none';
+  document.getElementById('apply-success').style.display = 'block';
+  await fetchData();
+}
+
+function resetApplyForm() {
+  ['ap-name','ap-sid','ap-email','ap-dept','ap-batch','ap-image','ap-portfolio','ap-bio']
+    .forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
+  const pos = document.getElementById('ap-pos'); if(pos) pos.value = '';
+  const t = document.getElementById('ap-terms'); if(t) t.checked = false;
+  document.getElementById('apply-success').style.display = 'none';
+  updateApplyUI();
+}
+
+// ── MEMBERS PAGE ──────────────────────────────
+function renderMembersPage() {
+  const body = document.getElementById('members-body');
+  const approved = candidates.filter(c => c.isApproved);
+
+  if (!approved.length) {
+    body.innerHTML = `<div class="mat-card"><div class="mat-card-body"><div class="empty"><div class="empty-icon">🪫</div><div class="empty-text">No approved members yet. Check back after the review process.</div></div></div></div>`;
+    return;
+  }
+
+  let html = '';
+  POSITION_HIERARCHY.forEach(group => {
+    const gm = approved.filter(c => group.positions.includes(c.position));
+    if (!gm.length) return;
+    gm.sort((a,b) => group.positions.indexOf(a.position) - group.positions.indexOf(b.position));
+
+    html += `<div class="hierarchy-group">
+      <div class="group-banner">
+        <span class="group-banner-emoji"><i class="fa-solid fa-layer-group" style="font-size:22px;"></i></span>
+        <span class="group-banner-title">${esc(group.label)}</span>
+        <span class="group-banner-count">${gm.length} Member${gm.length>1?'s':''}</span>
+      </div>
+      <div class="member-grid">
+        ${gm.map(c => `
+          <div class="member-card">
+            <div class="member-avatar" ${c.imageUrl ? `style="background-image:url('${esc(c.imageUrl)}');background-size:cover;background-position:center;"` : ''}>
+              ${c.imageUrl ? '' : c.name.trim()[0]}
+            </div>
+            <div class="member-name">${esc(c.name)}</div>
+            <div class="member-pos-chip"><span class="chip chip-blue">${esc(c.position)}</span></div>
+            <div class="member-meta">${[c.batch,c.dept].filter(Boolean).join(' · ')}</div>
+            ${c.portfolioLink ? `<a href="${esc(c.portfolioLink)}" target="_blank" class="member-portfolio">🔗 Portfolio</a>` : ''}
+            ${c.bio ? `<div class="member-bio">"${esc(c.bio.substring(0,110))}${c.bio.length>110?'…':''}"</div>` : ''}
+          </div>`).join('')}
+      </div>
+    </div>`;
+  });
+
+  body.innerHTML = html;
+}
+
+// ── ADMIN ─────────────────────────────────────
+function adminLogin() {
+  const pass = document.getElementById('admin-pass').value;
+  if (pass === ADMIN_PASS) {
+    document.getElementById('admin-gate').style.display = 'none';
+    document.getElementById('admin-panel').style.display = '';
+    renderAdminStats(); renderAppsTable(); renderMembersTable();
+    toast('Authenticated successfully.');
+  } else {
+    showErr('admin-err','Invalid password. Please try again.');
+  }
+}
+function adminLogout() {
+  document.getElementById('admin-gate').style.display = '';
+  document.getElementById('admin-panel').style.display = 'none';
+  document.getElementById('admin-pass').value = '';
+}
+async function toggleRegistration() {
+  registrationOpen = document.getElementById('reg-toggle').checked;
+  await sb.from('election_settings').update({ registration_open:registrationOpen }).eq('id',1);
+  toast(registrationOpen ? 'Applications are now OPEN.' : 'Applications are now CLOSED.');
+  updateApplyUI();
+}
+function switchATab(name, btn) {
+  ['applications','members'].forEach(t =>
+    document.getElementById('atab-'+t).style.display = t===name ? '' : 'none');
+  document.querySelectorAll('#admin-panel .tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function renderAdminStats() {
+  const total    = candidates.length;
+  const approved = candidates.filter(c => c.isApproved).length;
+  const pending  = candidates.filter(c => !c.isApproved && !c.isRejected).length;
+  const rejected = candidates.filter(c => c.isRejected).length;
+  document.getElementById('atab-apps').textContent    = total;
+  document.getElementById('atab-members').textContent = approved;
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card blue"><div class="stat-n">${total}</div><div class="stat-l">Total Applications</div></div>
+    <div class="stat-card green"><div class="stat-n">${approved}</div><div class="stat-l">Approved</div></div>
+    <div class="stat-card yellow"><div class="stat-n">${pending}</div><div class="stat-l">Pending Review</div></div>
+    <div class="stat-card red"><div class="stat-n">${rejected}</div><div class="stat-l">Rejected</div></div>`;
+}
+
+function filterApps() {
+  const q  = document.getElementById('app-search').value.toLowerCase();
+  const st = document.getElementById('filter-status').value;
+  renderAppsTable(q, st);
+}
+
+function renderAppsTable(q='', st='') {
+  let list = [...candidates];
+  if (q)  list = list.filter(c => c.name.toLowerCase().includes(q) || (c.sid||'').toLowerCase().includes(q) || (c.position||'').toLowerCase().includes(q) || (c.dept||'').toLowerCase().includes(q));
+  if (st === 'approved') list = list.filter(c => c.isApproved);
+  else if (st === 'rejected') list = list.filter(c => c.isRejected);
+  else if (st === 'pending')  list = list.filter(c => !c.isApproved && !c.isRejected);
+
+  const tb = document.getElementById('apps-tbody');
+  if (!list.length) {
+    tb.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:48px;color:var(--text-300);">No applications found.</td></tr>`;
+    return;
+  }
+  tb.innerHTML = list.map((c,i) => {
+    const statusSelect = `
+      <select onchange="changeAppStatus('${c.id}', this.value)" style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);font-weight:700;background:#fff;">
+        <option value="pending" ${!c.isApproved && !c.isRejected ? 'selected' : ''}>Pending</option>
+        <option value="approved" ${c.isApproved ? 'selected' : ''}>Approved</option>
+        <option value="rejected" ${c.isRejected ? 'selected' : ''}>Rejected</option>
+      </select>`;
+    return `<tr>
+      <td style="color:var(--text-300);font-size:13px;">${i+1}</td>
+      <td>
+        <div style="width:40px;height:40px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--border);font-weight:700;color:var(--blue-600);font-size:16px;${c.imageUrl?`background-image:url('${esc(c.imageUrl)}');background-size:cover;background-position:center;`:''}">${c.imageUrl?'':c.name.trim()[0]}</div>
+      </td>
+      <td>
+        <div style="font-weight:700;color:var(--text-900);">${esc(c.name)}</div>
+        <div style="font-size:12px;color:var(--text-400);font-family:monospace;">${esc(c.sid||'')}</div>
+        ${c.email?`<div style="font-size:11px;color:var(--text-300);">${esc(c.email)}</div>`:''}
+      </td>
+      <td><span class="chip chip-blue" style="white-space:nowrap;">${esc(c.position)}</span></td>
+      <td>
+        <div style="font-size:13px;">${esc(c.dept||'—')}</div>
+        <div style="font-size:12px;color:var(--text-400);">${esc(c.batch||'')}</div>
+      </td>
+      <td>${c.portfolioLink?`<a href="${esc(c.portfolioLink)}" target="_blank" style="color:var(--blue-600);font-size:13px;font-weight:600;text-decoration:underline;">View</a>`:'<span style="color:var(--text-300);font-size:12px;">—</span>'}</td>
+      <td>${statusSelect}</td>
+      <td>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${!c.isApproved?`<button class="btn-approve" onclick="approveApp('${c.id}')">✓ Approve</button>`:''}
+          ${!c.isRejected?`<button class="btn-danger" onclick="rejectApp('${c.id}')">✗ Reject</button>`:''}
+          <button class="btn-edit" onclick="editApp('${c.id}')">Edit</button>
+          <button class="btn-danger" onclick="removeApp('${c.id}')">Del</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function renderMembersTable() {
+  const approved = candidates.filter(c => c.isApproved);
+  document.getElementById('atab-members').textContent = approved.length;
+  const sortKey = pos => { for(let i=0;i<POSITION_HIERARCHY.length;i++){const idx=POSITION_HIERARCHY[i].positions.indexOf(pos);if(idx!==-1)return i*100+idx;} return 9999; };
+  const sorted = [...approved].sort((a,b) => sortKey(a.position)-sortKey(b.position));
+  const tb = document.getElementById('members-tbody');
+  if (!sorted.length) { tb.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:48px;color:var(--text-300);">No approved members yet.</td></tr>`; return; }
+  tb.innerHTML = sorted.map((c,i) => `
+    <tr>
+      <td style="color:var(--text-300);font-size:13px;">${i+1}</td>
+      <td><div style="width:40px;height:40px;border-radius:50%;background:var(--surface-2);display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px solid var(--blue-100);font-weight:700;color:var(--blue-600);font-size:16px;${c.imageUrl?`background-image:url('${esc(c.imageUrl)}');background-size:cover;background-position:center;border-color:transparent;`:''}">${c.imageUrl?'':c.name.trim()[0]}</div></td>
+      <td style="font-weight:700;">${esc(c.name)}</td>
+      <td style="font-family:monospace;font-size:13px;color:var(--text-500);">${esc(c.sid||'—')}</td>
+      <td><span class="chip chip-blue">${esc(c.position)}</span></td>
+      <td>${esc(c.dept||'—')}</td>
+      <td>${esc(c.batch||'—')}</td>
+      <td><button class="btn-danger" onclick="removeApp('${c.id}')">Remove</button></td>
+    </tr>`).join('');
+}
+
+async function approveApp(id) {
+  if (!confirm('Approve this application? They will appear in the public directory.')) return;
+  const { error } = await sb.from('candidates').update({ is_approved:true, is_rejected:false }).eq('id',id);
+  if (error) { toast(error.message,true); return; }
+  await fetchData(); toast('Application approved!');
+}
+async function changeAppStatus(id, val) {
+  // val: 'pending' | 'approved' | 'rejected'
+  const ok = confirm('Change status to "' + val + '"?');
+  if (!ok) return;
+  const update = { is_approved: false, is_rejected: false };
+  if (val === 'approved') { update.is_approved = true; update.is_rejected = false; }
+  if (val === 'rejected') { update.is_approved = false; update.is_rejected = true; }
+  const { error } = await sb.from('candidates').update(update).eq('id', id);
+  if (error) { toast(error.message, true); await fetchData(); return; }
+  await fetchData(); toast('Status updated.');
+}
+async function rejectApp(id) {
+  if (!confirm('Reject this application?')) return;
+  const { error } = await sb.from('candidates').update({ is_approved:false, is_rejected:true }).eq('id',id);
+  if (error) { toast(error.message,true); return; }
+  await fetchData(); toast('Application rejected.');
+}
+async function editApp(id) {
+  const c = candidates.find(x=>x.id===id); if(!c) return;
+  const newName = prompt('Edit Name:',c.name);
+  if (!newName?.trim()) return;
+  const { error } = await sb.from('candidates').update({ full_name:newName.trim() }).eq('id',id);
+  if (error) { toast(error.message,true); return; }
+  await fetchData(); toast('Updated successfully.');
+}
+async function removeApp(id) {
+  if (!confirm('Permanently delete this entry?')) return;
+  const { error } = await sb.from('candidates').delete().eq('id',id);
+  if (error) { toast(error.message,true); return; }
+  await fetchData(); toast('Entry removed.');
+}
+
+// ── PDF EXPORT ────────────────────────────────
+function downloadApplicationPDF() {
+  if (typeof window.jspdf==='undefined') { toast('PDF library loading…',true); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(18); doc.text('ESRC Applications List',14,22);
+  doc.setFontSize(11); doc.text('Generated: '+new Date().toLocaleString(),14,30);
+  const rows = candidates.map((c,i)=>[i+1,c.name,c.sid||'-',c.position,c.dept||'-',c.batch||'-',c.isApproved?'Approved':c.isRejected?'Rejected':'Pending']);
+  doc.autoTable({ startY:36, head:[['#','Name','Student ID','Position','Dept','Batch','Status']], body:rows, theme:'grid', headStyles:{fillColor:[21,53,160],textColor:[255,255,255]} });
+  doc.save('ESRC_Applications.pdf');
+  toast('PDF downloaded!');
+}
+function downloadMemberPDF() {
+  if (typeof window.jspdf==='undefined') { toast('PDF library loading…',true); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(18); doc.text('ESRC Approved Members',14,22);
+  doc.setFontSize(11); doc.text('Generated: '+new Date().toLocaleString(),14,30);
+  const approved = candidates.filter(c=>c.isApproved);
+  const rows = approved.map((c,i)=>[i+1,c.name,c.sid||'-',c.position,c.dept||'-',c.batch||'-']);
+  doc.autoTable({ startY:36, head:[['#','Name','Student ID','Position','Dept','Batch']], body:rows, theme:'grid', headStyles:{fillColor:[16,185,129],textColor:[255,255,255]} });
+  doc.save('ESRC_Members.pdf');
+  toast('PDF downloaded!');
+}
+
+// ── UTILS ─────────────────────────────────────
+function setBtnLoading(id, loading) {
+  const btn = document.getElementById(id); if(!btn) return;
+  if (loading) { btn.dataset.orig=btn.innerHTML; btn.classList.add('btn-loading'); btn.innerHTML='<svg style="width:18px;height:18px;border:2.5px solid rgba(255,255,255,0.4);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;vertical-align:middle;margin-right:8px;" viewBox="0 0 24 24"></svg>Processing…'; }
+  else { btn.classList.remove('btn-loading'); btn.innerHTML=btn.dataset.orig; }
+}
+function showErr(id, msg) {
+  const e=document.getElementById(id); e.textContent=msg; e.classList.add('show');
+  setTimeout(()=>e.classList.remove('show'),4000);
+}
+function toast(msg, err=false) {
+  const t=document.getElementById('toast');
+  t.innerHTML=(err?'⚠️ ':'✅ ')+msg;
+  t.className='show'+(err?' err':'');
+  setTimeout(()=>t.className='',3500);
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>

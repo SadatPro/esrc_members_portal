@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>ESRC Members Portal | 2026–2027</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  --jade:      #00E676;
+  --jade-dk:   #00C853;
+  --jade-glow: rgba(0,230,118,0.35);
+  --jade-dim:  rgba(0,230,118,0.12);
+  --jade-card: rgba(0,230,118,0.06);
+
+  --bg0: #010f0a;
+  --bg1: #021609;
+  --bg2: #041e10;
+
+  --glass:       rgba(255,255,255,0.055);
+  --glass-h:     rgba(255,255,255,0.09);
+  --glass-a:     rgba(255,255,255,0.14);
+  --border:      rgba(255,255,255,0.10);
+  --border-l:    rgba(255,255,255,0.22);
+  --border-jade: rgba(0,230,118,0.40);
+
+  --txt:    #F2FFF8;
+  --txt2:   rgba(242,255,248,0.65);
+  --txt3:   rgba(242,255,248,0.35);
+
+  --danger:     #FF453A;
+  --danger-dim: rgba(255,69,58,0.15);
+  --amber:      #FFD60A;
+  --amber-dim:  rgba(255,214,10,0.15);
+  --sky:        #64D2FF;
+  --sky-dim:    rgba(100,210,255,0.12);
+  --violet:     #BF5AF2;
+  --violet-dim: rgba(191,90,242,0.12);
+
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'Space Grotesk', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-xl: 32px;
+  --r-pill: 999px;
+
+  --sh-glass: 0 8px 40px rgba(0,0,0,0.4);
+  --sh-glow:  0 0 24px var(--jade-glow);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased}
+
+body{
+  font-family:var(--font-body);
+  background:var(--bg0);
+  color:var(--txt);
+  min-height:100vh;
+  overflow-x:hidden;
+  font-size:16px;
+  line-height:1.5;
+}
+
+/* ── MESH BACKGROUND ── */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 20%, rgba(0,230,118,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 60% at 90% 80%, rgba(0,200,83,0.10) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(0,100,40,0.06) 0%, transparent 70%),
+    linear-gradient(160deg, var(--bg0) 0%, #011508 50%, var(--bg0) 100%);
+}
+/* dot grid overlay */
+body::after{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(circle, rgba(0,230,118,0.08) 1px, transparent 1px);
+  background-size:32px 32px;
+  mask-image:radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.25}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes scaleIn{from{transform:scale(0.85);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--jade-glow)}50%{box-shadow:0 0 0 8px transparent}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+
+/* ── LOADING ── */
+#loading-overlay{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg0);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 0.5s ease;
+}
+.ld-logo{font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--jade);letter-spacing:-1px;margin-bottom:32px}
+.ld-logo span{color:var(--txt3)}
+.spinner{width:44px;height:44px;border:3px solid var(--border);border-top-color:var(--jade);border-radius:50%;animation:spin 0.9s linear infinite;box-shadow:var(--sh-glow)}
+.ld-sub{margin-top:20px;font-family:var(--font-mono);font-size:0.8rem;color:var(--txt3);letter-spacing:2px}
+
+/* ── STATUS BAR ── */
+#status-bar{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  padding:7px 16px;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;
+  background:var(--jade);color:#000;position:relative;z-index:500;
+  font-family:var(--font-mono);
+}
+#status-bar.closed{background:var(--danger);color:#fff}
+.sdot{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,0.5);animation:blink 2s infinite;flex-shrink:0}
+#status-bar.closed .sdot{background:rgba(255,255,255,0.6);animation:none}
+
+/* ── HEADER ── */
+header{
+  background:rgba(1,10,6,0.7);
+  backdrop-filter:blur(28px) saturate(200%);
+  -webkit-backdrop-filter:blur(28px) saturate(200%);
+  position:sticky;top:0;z-index:400;
+  border-bottom:1px solid var(--border);
+}
+.hdr{max-width:1200px;margin:0 auto;padding:0 28px;height:72px;display:flex;align-items:center;gap:20px}
+.logo{display:flex;align-items:center;gap:12px;cursor:pointer;text-decoration:none;flex-shrink:0}
+.logo-ico{
+  width:44px;height:44px;border-radius:10px;
+  background:rgba(0,230,118,0.1);border:1px solid var(--border-jade);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  box-shadow:0 0 16px rgba(0,230,118,0.15);
+}
+.logo-ico img{width:100%;height:100%;object-fit:contain;padding:4px}
+.logo-name{font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--txt);letter-spacing:-0.5px}
+.logo-name em{font-style:normal;color:var(--jade)}
+
+nav{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:nowrap;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+.nav-btn{
+  background:transparent;border:none;color:var(--txt2);
+  padding:8px 14px;border-radius:var(--r-sm);font-size:13px;font-weight:600;
+  cursor:pointer;transition:all 0.2s;white-space:nowrap;font-family:var(--font-body);
+  display:flex;align-items:center;gap:6px;
+}
+.nav-btn:hover{background:var(--glass-h);color:var(--txt)}
+.nav-btn.active{background:var(--jade-dim);color:var(--jade);border:1px solid var(--border-jade)}
+.nav-cta{background:var(--jade);color:#000!important;border-radius:var(--r-pill);padding:8px 18px;font-weight:700}
+.nav-cta:hover{background:var(--jade-dk)!important;transform:translateY(-1px)}
+
+/* ── MAIN ── */
+main{max-width:1200px;margin:0 auto;padding:48px 28px 100px;position:relative;z-index:10}
+.page{display:none}
+.page.active{display:block;animation:fadeUp 0.4s ease}
+
+/* ── GLASS CARD ── */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  box-shadow:var(--sh-glass);
+}
+
+/* ── HOME HERO ── */
+.home-hero{
+  text-align:center;padding:60px 20px 40px;
+  animation:fadeUp 0.6s ease;
+}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--jade-dim);border:1px solid var(--border-jade);
+  color:var(--jade);font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;
+  padding:6px 16px;border-radius:var(--r-pill);margin-bottom:28px;
+  font-family:var(--font-mono);
+}
+.hero-eyebrow::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--jade);animation:pulse 2s infinite}
+.home-hero h1{
+  font-family:var(--font-head);font-size:clamp(2.6rem,7vw,5rem);
+  font-weight:800;line-height:1.05;letter-spacing:-2px;margin-bottom:24px;color:var(--txt);
+}
+.home-hero h1 em{font-style:normal;color:var(--jade)}
+.home-hero .sub{
+  font-size:1.05rem;color:var(--txt2);max-width:560px;margin:0 auto 48px;line-height:1.7
+}
+
+/* Stats row */
+.stats-row{
+  display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin-bottom:56px;
+}
+.stat-chip{
+  display:flex;flex-direction:column;align-items:center;
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:20px 32px;min-width:120px;backdrop-filter:blur(12px);
+  transition:all 0.3s;
+}
+.stat-chip:hover{border-color:var(--border-jade);background:var(--jade-card)}
+.stat-n{font-family:var(--font-head);font-size:2.2rem;font-weight:800;color:var(--jade);line-height:1}
+.stat-l{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;margin-top:6px;font-family:var(--font-mono)}
+
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ── BUTTONS ── */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 28px;border-radius:var(--r-pill);border:none;cursor:pointer;
+  font-size:14px;font-weight:700;font-family:var(--font-body);
+  transition:all 0.2s cubic-bezier(0.1,0.8,0.3,1);letter-spacing:0.3px;
+}
+.btn-jade{background:var(--jade);color:#000;box-shadow:0 4px 20px var(--jade-glow)}
+.btn-jade:hover{background:var(--jade-dk);transform:translateY(-2px);box-shadow:0 8px 28px var(--jade-glow)}
+.btn-ghost{background:var(--glass);color:var(--txt);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--glass-h);border-color:var(--border-l)}
+.btn-danger{background:var(--danger-dim);color:var(--danger);border:1px solid var(--danger);padding:7px 14px;font-size:13px}
+.btn-danger:hover{background:var(--danger);color:#fff}
+.btn-ok{background:var(--jade-dim);color:var(--jade);border:1px solid var(--border-jade);padding:7px 14px;font-size:13px}
+.btn-ok:hover{background:var(--jade);color:#000}
+.btn-edit{background:var(--glass);color:var(--txt);border:1px solid var(--border);padding:7px 14px;font-size:13px}
+.btn-edit:hover{background:var(--glass-h)}
+.btn-sm{padding:9px 18px;font-size:13px}
+.btn-loading{pointer-events:none;opacity:0.7}
+
+.inline-spinner{
+  width:16px;height:16px;border:2px solid rgba(255,255,255,0.25);
+  border-top-color:#fff;border-radius:50%;animation:spin 0.9s linear infinite;
+  display:inline-block;vertical-align:middle;margin-right:6px;
+}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{margin-bottom:40px}
+.sec-hdr h2{font-family:var(--font-head);font-size:2rem;font-weight:800;letter-spacing:-1px;margin-bottom:8px}
+.sec-hdr p{color:var(--txt2);font-size:15px;max-width:560px;line-height:1.6}
+.sec-hdr-row{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:40px}
+
+/* ── ORG CHART ── */
+.org-wrap{overflow-x:auto;padding:16px 0 40px}
+.org-tree{display:flex;flex-direction:column;align-items:center;gap:0;min-width:900px}
+
+/* LEVEL 0 – President */
+.org-level{display:flex;justify-content:center;gap:20px;position:relative;padding:0 0 48px}
+.org-level::before{
+  content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+  width:2px;height:48px;background:linear-gradient(to bottom,var(--border-jade),transparent);
+}
+
+/* LEVEL 1 – VP & CoS */
+.org-branch{display:flex;gap:20px;position:relative}
+.org-branch::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--border-jade),transparent);
+}
+
+.org-node{
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  position:relative;padding-top:32px;
+}
+.org-node::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:2px;height:32px;background:var(--border-jade);
+}
+.org-node:first-child::before,.org-node:last-child::before{display:none}
+
+.org-card{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:16px 20px;min-width:160px;max-width:200px;cursor:default;
+  transition:all 0.3s;position:relative;
+  backdrop-filter:blur(12px);
+}
+.org-card:hover{border-color:var(--border-jade);background:var(--jade-card);transform:translateY(-3px)}
+.org-card.tier-0{
+  background:var(--jade-dim);border-color:var(--border-jade);min-width:200px;
+  box-shadow:var(--sh-glow);
+}
+.org-card.tier-1{background:rgba(0,230,118,0.05);border-color:rgba(0,230,118,0.20)}
+.org-card.tier-2{border-color:rgba(255,255,255,0.12)}
+.oc-role{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;font-family:var(--font-mono);margin-bottom:6px}
+.oc-name{font-family:var(--font-head);font-size:14px;font-weight:700;color:var(--txt);line-height:1.2;margin-bottom:4px}
+.oc-badge{
+  display:inline-block;background:var(--jade-dim);color:var(--jade);
+  font-size:10px;font-weight:600;font-family:var(--font-mono);
+  padding:3px 8px;border-radius:var(--r-pill);border:1px solid rgba(0,230,118,0.2);
+}
+
+/* DEPT GRID */
+.dept-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;margin-bottom:48px
+}
+.dept-card{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--r-lg);padding:28px;
+  backdrop-filter:blur(14px);transition:all 0.3s;position:relative;overflow:hidden;
+}
+.dept-card::after{
+  content:'';position:absolute;top:0;right:0;width:60px;height:60px;
+  background:var(--jade-dim);border-radius:0 0 0 100%;opacity:0;transition:opacity 0.3s;
+}
+.dept-card:hover{border-color:var(--border-jade);transform:translateY(-3px);box-shadow:var(--sh-glow)}
+.dept-card:hover::after{opacity:1}
+.dept-icon{font-size:2rem;margin-bottom:14px;display:block}
+.dept-name{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:8px}
+.dept-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-family:var(--font-mono);color:var(--txt3);margin-bottom:16px;
+}
+.dept-roles{display:flex;flex-direction:column;gap:8px}
+.dept-role{
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(0,0,0,0.2);border-radius:var(--r-sm);padding:9px 14px;
+  font-size:13px;border:1px solid rgba(255,255,255,0.05);
+}
+.dept-role span{color:var(--txt2)}
+.role-count{
+  font-family:var(--font-mono);font-size:11px;font-weight:600;color:var(--jade);
+  background:var(--jade-dim);padding:2px 8px;border-radius:var(--r-pill);
+  border:1px solid rgba(0,230,118,0.2);
+}
+
+/* ── MEMBER DIRECTORY ── */
+.member-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:20px;margin-bottom:48px}
+.member-card{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--r-lg);
+  padding:28px 20px;text-align:center;backdrop-filter:blur(14px);
+  transition:all 0.3s;display:flex;flex-direction:column;align-items:center;
+}
+.member-card:hover{border-color:var(--border-jade);transform:translateY(-4px);background:var(--jade-card)}
+.member-av{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(0,0,0,0.3);border:2px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--txt2);
+  margin-bottom:16px;overflow:hidden;transition:border-color 0.3s;
+  background-size:cover;background-position:center;flex-shrink:0;
+}
+.member-card:hover .member-av{border-color:var(--jade);box-shadow:0 0 16px var(--jade-glow)}
+.member-name{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:4px}
+.member-id{font-family:var(--font-mono);font-size:11px;color:var(--txt3);margin-bottom:10px}
+.member-role{
+  display:inline-block;background:var(--jade-dim);color:var(--jade);
+  font-size:11px;font-weight:600;padding:4px 10px;border-radius:var(--r-pill);
+  border:1px solid rgba(0,230,118,0.2);margin-bottom:8px;font-family:var(--font-mono);
+}
+.member-dept{font-size:12px;color:var(--txt3);margin-top:4px}
+.member-voted{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-family:var(--font-mono);margin-top:10px;
+  padding:3px 10px;border-radius:var(--r-pill);background:rgba(0,0,0,0.2);
+}
+
+/* ── FILTER BAR ── */
+.filter-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px;
+}
+.filter-bar input{
+  flex:1;min-width:200px;
+  background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--r-sm);
+  color:var(--txt);padding:11px 16px;font-size:14px;font-family:var(--font-body);
+  transition:border-color 0.2s;
+}
+.filter-bar input:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-dim)}
+.filter-bar input::placeholder{color:var(--txt3)}
+.filter-pill{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--r-pill);
+  padding:8px 16px;font-size:13px;font-weight:600;color:var(--txt2);cursor:pointer;
+  transition:all 0.2s;white-space:nowrap;font-family:var(--font-body);
+}
+.filter-pill.active,.filter-pill:hover{background:var(--jade-dim);color:var(--jade);border-color:var(--border-jade)}
+
+/* ── VOTER / BALLOT ── */
+.gate-wrap{max-width:480px;margin:0 auto;text-align:center;padding:20px}
+.gate-icon{font-size:4rem;margin-bottom:20px}
+.gate-title{font-family:var(--font-head);font-size:2rem;font-weight:800;margin-bottom:10px}
+.gate-sub{color:var(--txt2);font-size:15px;margin-bottom:36px;line-height:1.6}
+.inp-wrap{position:relative;margin-bottom:20px}
+.inp-wrap input{
+  width:100%;padding:15px 16px 15px 52px;
+  background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--r-md);
+  color:var(--txt);font-size:17px;font-family:var(--font-mono);transition:all 0.2s;
+}
+.inp-wrap input:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-dim)}
+.inp-wrap input::placeholder{color:var(--txt3);font-size:14px}
+.inp-ico{position:absolute;left:18px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--jade)}
+.err-box{
+  background:var(--danger-dim);border:1px solid var(--danger);color:#ff8a80;
+  border-radius:var(--r-sm);padding:12px 16px;font-size:14px;margin-top:14px;
+  display:none;text-align:left;font-weight:500;animation:scaleIn 0.2s ease;
+}
+.err-box.show{display:block}
+
+/* BALLOT */
+.ballot-hdr{
+  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:24px 28px;margin-bottom:28px;
+  display:flex;align-items:center;gap:20px;box-shadow:var(--sh-glass);
+}
+.bh-av{
+  width:56px;height:56px;border-radius:50%;background:rgba(0,0,0,0.3);
+  border:2px solid var(--jade);color:var(--jade);
+  display:flex;align-items:center;justify-content:center;font-size:24px;
+  flex-shrink:0;box-shadow:var(--sh-glow);
+}
+.bh-name{font-family:var(--font-head);font-size:1.3rem;font-weight:800;margin-bottom:4px}
+.bh-meta{font-size:13px;color:var(--jade);font-family:var(--font-mono);font-weight:600}
+.bh-hint{margin-left:auto;font-size:13px;color:var(--txt2);text-align:right;background:rgba(0,0,0,0.2);padding:10px 14px;border-radius:var(--r-sm);border:1px solid var(--border)}
+.bh-hint b{color:var(--jade)}
+
+.progress-container{position:sticky;top:73px;z-index:200;margin-bottom:28px}
+.progress-tracker{
+  background:rgba(0,8,4,0.82);backdrop-filter:blur(28px);
+  border-radius:var(--r-lg);padding:14px 20px;
+  display:flex;align-items:center;gap:16px;border:1px solid var(--border);
+}
+.pt-bar-wrap{flex:1;background:rgba(0,0,0,0.4);border-radius:var(--r-pill);height:7px;overflow:hidden}
+.pt-bar{height:100%;border-radius:var(--r-pill);background:var(--jade);transition:width 0.4s;box-shadow:0 0 10px var(--jade)}
+.pt-count{font-family:var(--font-mono);font-size:13px;font-weight:600;color:var(--txt);background:var(--glass);padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);white-space:nowrap}
+.pt-label{font-size:12px;color:var(--txt3);font-weight:600;text-transform:uppercase;letter-spacing:1px;white-space:nowrap}
+
+.phase-banner{
+  display:flex;align-items:center;gap:14px;padding:28px 0 14px;
+  border-bottom:1px solid var(--border);margin-bottom:20px;
+}
+.ph-num{
+  width:34px;height:34px;background:var(--jade-dim);color:var(--jade);
+  border:1px solid var(--border-jade);border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:700;flex-shrink:0;font-family:var(--font-head);
+}
+.ph-txt b{font-family:var(--font-head);font-size:1.15rem;display:block;margin-bottom:2px}
+.ph-txt span{font-size:13px;color:var(--txt2)}
+
+.pos-card{
+  background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:28px;margin-bottom:24px;transition:all 0.3s;scroll-margin-top:140px;
+}
+.pos-card:hover{background:var(--glass-h)}
+.pos-card.has-sel{border-color:var(--border-jade);box-shadow:0 0 20px var(--jade-dim)}
+.pos-name{font-family:var(--font-head);font-size:1.2rem;font-weight:800;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.auto-tag{
+  display:inline-flex;align-items:center;
+  background:var(--amber-dim);color:var(--amber);border:1px solid rgba(255,214,10,0.25);
+  border-radius:var(--r-xs);padding:3px 8px;font-size:11px;font-weight:700;letter-spacing:0.5px;font-family:var(--font-mono);
+}
+.pos-rule{font-size:13px;color:var(--txt2)}
+
+.cands-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:20px;margin-top:20px}
+.cand{
+  background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:28px 18px;cursor:pointer;transition:all 0.25s cubic-bezier(0.4,0,0.2,1);
+  text-align:center;position:relative;user-select:none;
+  display:flex;flex-direction:column;align-items:center;overflow:hidden;
+}
+.cand:hover{border-color:var(--border-l);transform:translateY(-4px);background:rgba(0,0,0,0.35)}
+.cand.sel{
+  border-color:var(--jade);
+  background:rgba(0,230,118,0.06);
+  box-shadow:0 0 0 2px var(--jade) inset, var(--sh-glow);
+  transform:translateY(-4px);
+}
+.cand-radio{
+  position:absolute;top:16px;right:16px;width:24px;height:24px;
+  border-radius:50%;border:2px solid var(--border);background:rgba(0,0,0,0.3);
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.cand.sel .cand-radio{border-color:var(--jade);background:var(--jade)}
+.cand.sel .cand-radio::after{content:'';width:10px;height:10px;background:#000;border-radius:50%}
+.cav{
+  width:90px;height:90px;border-radius:50%;
+  background:rgba(0,0,0,0.3);border:3px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:2rem;font-weight:800;color:var(--txt2);
+  margin-bottom:16px;overflow:hidden;transition:all 0.3s;flex-shrink:0;
+  background-size:cover;background-position:center;
+}
+.cand:hover .cav,.cand.sel .cav{border-color:var(--jade)}
+.cname{font-family:var(--font-head);font-size:1rem;font-weight:700;margin-bottom:4px}
+.cmeta{font-size:11px;color:var(--txt3);font-family:var(--font-mono);margin-bottom:12px}
+.cbio{font-size:12px;color:var(--txt2);line-height:1.5;border-top:1px solid var(--border);padding-top:14px;width:100%;margin-top:auto}
+
+/* SUBMIT ZONE */
+.submit-zone{
+  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:40px;text-align:center;margin-top:32px;
+}
+.submit-zone h3{font-family:var(--font-head);font-size:1.6rem;font-weight:800;margin-bottom:10px}
+.submit-zone p{color:var(--txt2);margin-bottom:28px}
+.sel-summary{
+  background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:20px 28px;margin-bottom:32px;text-align:left;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;
+}
+.sel-summary b{color:var(--txt3);font-size:11px;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:3px;font-family:var(--font-mono)}
+.sel-summary div{color:var(--txt);font-weight:700;font-size:14px}
+.sel-summary .miss{background:var(--danger-dim);padding:10px;border-radius:var(--r-xs);border:1px solid var(--danger)}
+.sel-summary .miss b,.sel-summary .miss div{color:#ff8a80}
+
+/* SUCCESS */
+.success-wrap{text-align:center;padding:60px 20px}
+.s-icon{
+  font-size:3.5rem;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--jade-dim);border:2px solid var(--jade);
+  width:110px;height:110px;border-radius:50%;
+  animation:scaleIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+  box-shadow:var(--sh-glow);margin-bottom:24px;
+}
+.s-title{font-family:var(--font-head);font-size:2.2rem;font-weight:800;margin-bottom:12px}
+.s-sub{color:var(--txt2);font-size:16px;max-width:480px;margin:0 auto 36px;line-height:1.6}
+.s-box{
+  background:rgba(0,0,0,0.25);border:1px solid var(--border);border-radius:var(--r-md);
+  padding:28px;text-align:left;max-width:520px;margin:0 auto 36px;
+}
+.s-box strong{font-family:var(--font-head);font-size:16px;color:var(--jade);display:block;margin-bottom:14px}
+.s-box li{display:flex;align-items:flex-start;gap:10px;color:var(--txt2);margin-bottom:10px;list-style:none}
+.s-box li::before{content:'✓';color:var(--jade);font-weight:bold;flex-shrink:0}
+
+/* ── CANDIDATES PAGE ── */
+.cp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(256px,1fr));gap:20px;margin-bottom:40px}
+.cp-card{
+  background:var(--glass);border:1px solid var(--border);border-radius:var(--r-xl);
+  padding:28px 20px;text-align:center;backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;align-items:center;transition:all 0.3s;
+}
+.cp-card:hover{border-color:var(--border-jade);transform:translateY(-4px);box-shadow:var(--sh-glow)}
+.cp-img{
+  width:100px;height:100px;border-radius:50%;background:rgba(0,0,0,0.3);
+  border:3px solid var(--border);margin-bottom:16px;background-size:cover;
+  background-position:center;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:2.5rem;font-weight:800;color:var(--txt3);
+  transition:border-color 0.3s;flex-shrink:0;
+}
+.cp-card:hover .cp-img{border-color:var(--jade);box-shadow:var(--sh-glow)}
+.cp-name{font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:6px}
+.cp-meta{font-size:12px;color:var(--txt3);font-family:var(--font-mono);margin-bottom:14px}
+.cp-bio{font-size:13px;color:var(--txt2);line-height:1.6;text-align:left;background:rgba(0,0,0,0.2);padding:16px;border-radius:var(--r-md);border:1px solid var(--border);flex-grow:1;font-style:italic}
+.sec-pos-title{font-family:var(--font-head);font-size:1.4rem;font-weight:800;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border-jade);color:var(--jade);display:flex;align-items:center;gap:10px}
+
+/* ── LIVE RESULTS ── */
+.live-hero{
+  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:40px;margin-bottom:28px;
+  display:flex;align-items:center;gap:28px;
+}
+.live-icon{font-size:3.5rem;flex-shrink:0}
+.live-hero h2{font-family:var(--font-head);font-size:1.8rem;font-weight:800;margin-bottom:10px}
+.live-hero p{color:var(--txt2);font-size:14px;line-height:1.6;max-width:460px}
+.live-meta{margin-left:auto;background:rgba(0,0,0,0.3);padding:20px 28px;border-radius:var(--r-md);border:1px solid var(--border);text-align:right;flex-shrink:0}
+.lm-voted{font-family:var(--font-head);font-size:3rem;font-weight:800;line-height:1;color:var(--jade);text-shadow:var(--sh-glow)}
+.lm-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-top:6px;font-family:var(--font-mono)}
+.lm-pct{font-size:12px;color:var(--txt3);font-family:var(--font-mono);margin-top:4px}
+
+.live-refresh{display:flex;align-items:center;gap:14px;margin-bottom:32px;flex-wrap:wrap}
+.refresh-badge{
+  display:flex;align-items:center;gap:8px;background:var(--glass);
+  border:1px solid var(--border);border-radius:var(--r-pill);padding:8px 18px;
+  font-size:13px;font-weight:600;backdrop-filter:blur(8px);
+}
+.refresh-dot{width:8px;height:8px;border-radius:50%;background:var(--jade);animation:blink 1.4s infinite;box-shadow:0 0 8px var(--jade)}
+
+.live-overall{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:40px}
+.ov-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r-md);padding:24px 20px;text-align:center;backdrop-filter:blur(8px)}
+.ov-n{font-family:var(--font-head);font-size:2.5rem;font-weight:800;line-height:1;margin-bottom:8px;color:var(--jade)}
+.ov-l{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:1.5px;font-family:var(--font-mono)}
+
+.live-pos-card{background:var(--glass);border:1px solid var(--border);border-radius:var(--r-lg);padding:32px;margin-bottom:24px;backdrop-filter:blur(14px)}
+.lpc-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.lpc-name{font-family:var(--font-head);font-size:1.2rem;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.lpc-total{font-size:13px;color:var(--txt3);font-family:var(--font-mono)}
+.live-cand-row{
+  display:flex;align-items:center;gap:18px;margin-bottom:14px;
+  padding:16px 18px;background:rgba(0,0,0,0.2);border-radius:var(--r-md);border:1px solid transparent;transition:all 0.3s;
+}
+.live-cand-row.leading{background:rgba(0,230,118,0.04);border-color:var(--border-jade)}
+.lcr-rank{
+  width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,0.4);
+  color:var(--txt3);display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:800;flex-shrink:0;border:1px solid var(--border);
+}
+.live-cand-row.leading .lcr-rank{background:var(--jade-dim);color:var(--jade);border-color:var(--border-jade);box-shadow:var(--sh-glow)}
+.lcr-avatar{
+  width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,0.4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:1.2rem;font-weight:800;color:var(--txt3);
+  flex-shrink:0;overflow:hidden;border:2px solid var(--border);
+  background-size:cover;background-position:center;
+}
+.live-cand-row.leading .lcr-avatar{border-color:var(--jade)}
+.lcr-info{flex:1;min-width:0}
+.lcr-name{font-weight:700;font-size:15px;color:var(--txt);margin-bottom:4px;display:flex;align-items:center;gap:8px;font-family:var(--font-head)}
+.lcr-meta{font-size:12px;color:var(--txt3);font-family:var(--font-mono)}
+.lcr-bar-wrap{background:rgba(0,0,0,0.5);border-radius:var(--r-pill);height:6px;overflow:hidden;margin-top:10px}
+.lcr-bar{height:100%;border-radius:var(--r-pill);background:var(--txt3);transition:width 1s cubic-bezier(0.22,1,0.36,1)}
+.live-cand-row.leading .lcr-bar{background:var(--jade);box-shadow:0 0 8px var(--jade)}
+.lcr-pct{font-size:1.5rem;font-weight:800;color:var(--txt);white-space:nowrap;text-align:right;font-family:var(--font-head)}
+.live-cand-row.leading .lcr-pct{color:var(--jade)}
+.runner-assign{
+  background:var(--amber-dim);border:1px solid rgba(255,214,10,0.25);border-radius:var(--r-xs);
+  padding:14px 18px;margin-top:20px;font-size:13px;color:var(--amber);
+  display:flex;gap:10px;align-items:flex-start;
+}
+
+/* ── ADMIN ── */
+.admin-hdr{
+  background:var(--glass);backdrop-filter:blur(16px);border:1px solid var(--border);
+  border-radius:var(--r-lg);padding:28px 36px;margin-bottom:32px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;
+}
+.admin-hdr h2{font-family:var(--font-head);font-size:1.6rem;font-weight:800;margin-bottom:4px}
+.admin-hdr p{color:var(--txt2);font-size:14px}
+.toggle-row{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600}
+.toggle{position:relative;width:50px;height:28px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:rgba(255,255,255,0.15);border-radius:28px;transition:0.3s;border:1px solid var(--border)}
+.slider::before{content:'';position:absolute;height:22px;width:22px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:0.3s;box-shadow:0 2px 6px rgba(0,0,0,0.3)}
+input:checked+.slider{background:var(--jade);border-color:var(--jade)}
+input:checked+.slider::before{transform:translateX(22px)}
+
+/* TABS */
+.tabs{display:flex;background:rgba(0,0,0,0.3);padding:4px;border-radius:var(--r-pill);margin-bottom:28px;border:1px solid var(--border)}
+.tab{flex:1;padding:10px 20px;border-radius:var(--r-pill);border:none;cursor:pointer;font-size:14px;font-weight:600;font-family:var(--font-body);transition:all 0.3s;background:transparent;color:var(--txt2);text-align:center}
+.tab.active{background:var(--jade);color:#000;box-shadow:0 4px 12px var(--jade-glow)}
+.tab:hover:not(.active){color:var(--txt);background:rgba(255,255,255,0.05)}
+
+/* TABLE */
+.twrap{overflow-x:auto;border-radius:var(--r-md);background:rgba(0,0,0,0.15);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+thead{background:rgba(0,0,0,0.35);border-bottom:1px solid var(--border-l)}
+thead th{padding:14px 18px;font-weight:700;color:var(--jade);font-size:11px;text-transform:uppercase;letter-spacing:1.2px;font-family:var(--font-mono)}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.2s}
+tbody tr:hover{background:rgba(255,255,255,0.04)}
+tbody td{padding:14px 18px;color:var(--txt);vertical-align:middle}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:0.5px;font-family:var(--font-mono)}
+.badge-g{background:var(--jade-dim);color:var(--jade);border:1px solid rgba(0,230,118,0.25)}
+.badge-a{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(255,214,10,0.25)}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fg{display:flex;flex-direction:column;gap:7px}
+.fg.full{grid-column:1/-1}
+label{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:0.8px;font-family:var(--font-mono)}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=number],select,textarea{
+  width:100%;padding:12px 14px;background:rgba(0,0,0,0.25);border:1px solid var(--border);
+  border-radius:var(--r-sm);font-size:14px;font-family:var(--font-body);color:var(--txt);
+  transition:all 0.2s;box-sizing:border-box;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-dim);background:rgba(0,0,0,0.35)}
+input::placeholder,textarea::placeholder{color:var(--txt3)}
+select option{background:#021609;color:#fff}
+
+/* TERMS */
+.terms-box{
+  background:rgba(0,0,0,0.2);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:14px;max-height:220px;overflow-y:auto;font-size:13px;color:var(--txt2);line-height:1.6;
+}
+.terms-box strong{color:var(--jade)}
+.terms-box ul{padding-left:18px;margin:6px 0}
+.terms-box li{margin-bottom:5px}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:28px;right:28px;z-index:9999;
+  background:rgba(0,8,4,0.92);backdrop-filter:blur(20px);
+  border:1px solid var(--jade);color:var(--txt);
+  padding:14px 22px;border-radius:var(--r-pill);font-size:14px;font-weight:600;
+  box-shadow:0 10px 40px var(--jade-glow);
+  transform:translateY(100px);opacity:0;transition:all 0.4s cubic-bezier(0.1,0.8,0.3,1);
+  display:flex;align-items:center;gap:10px;
+}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.err{border-color:var(--danger);box-shadow:0 10px 40px rgba(255,69,58,0.2)}
+
+.empty{text-align:center;padding:60px 20px;color:var(--txt3)}
+.empty .ei{font-size:3.5rem;margin-bottom:16px;display:block}
+
+footer{
+  color:var(--txt3);text-align:center;padding:32px 20px;
+  font-size:13px;border-top:1px solid var(--border);
+  position:relative;z-index:10;margin-top:60px;font-family:var(--font-mono);
+}
+footer strong{color:var(--jade);font-family:var(--font-head);letter-spacing:1px}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .hdr{padding:0 16px;height:auto;min-height:68px;flex-wrap:wrap;gap:8px}
+  nav{width:100vw;margin-left:-16px;padding:0 16px 12px;gap:6px}
+  main{padding:32px 16px 80px}
+  .home-hero{padding:40px 16px 32px}
+  .home-hero h1{font-size:2.2rem;letter-spacing:-1px}
+  .form-grid{grid-template-columns:1fr}
+  .ballot-hdr{flex-direction:column;text-align:center}
+  .bh-hint{margin-left:0;text-align:center;width:100%}
+  .live-hero{flex-direction:column;gap:16px}
+  .live-meta{margin-left:0;text-align:center;width:100%}
+  .live-cand-row{flex-direction:column;gap:12px;text-align:center}
+  .admin-hdr{flex-direction:column}
+  .cands-grid,.cp-grid,.dept-grid{grid-template-columns:1fr}
+  .progress-container{top:64px}
+  .stats-row{gap:10px}
+  .stat-chip{min-width:90px;padding:14px 16px}
+  .stat-n{font-size:1.6rem}
+  #toast{left:16px;right:16px;bottom:16px;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading-overlay">
+  <div class="ld-logo">ESRC<span>.PORTAL</span></div>
+  <div class="spinner"></div>
+  <div class="ld-sub">CONNECTING TO DATABASE_</div>
+</div>
+
+<!-- STATUS BAR -->
+<div id="status-bar">
+  <span class="sdot"></span>
+  <span id="status-text">Connecting...</span>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr">
+    <a class="logo" onclick="showPage('home')" href="#">
+      <div class="logo-ico">
+        <img src="https://raw.githubusercontent.com/SadatPro/img/refs/heads/main/esrc_logo.png" alt="ESRC">
+      </div>
+      <div class="logo-name">ESRC<em> Portal</em></div>
+    </a>
+    <nav>
+      <button class="nav-btn" onclick="navTo('home')">🏠 Home</button>
+      <button class="nav-btn" onclick="navTo('org')">🏛️ Structure</button>
+      <button class="nav-btn" onclick="navTo('members')">👥 Members</button>
+      <button class="nav-btn" onclick="navTo('candidates-list')">🎖️ Candidates</button>
+      <button class="nav-btn" onclick="navTo('guidelines')">📄 Guidelines</button>
+      <button class="nav-btn" onclick="navTo('register')">📝 Register</button>
+      <button class="nav-btn" onclick="navTo('payment')">💳 Payment</button>
+      <button class="nav-btn" onclick="navTo('live')">📡 Results</button>
+      <button class="nav-btn nav-cta" onclick="navTo('voter')">🗳️ Vote</button>
+      <button class="nav-btn" onclick="navTo('admin')" style="opacity:0.5">🛡️</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<!-- ══ HOME ══ -->
+<div id="page-home" class="page active">
+  <div class="home-hero">
+    <div class="hero-eyebrow">ESRC · 2026–2027</div>
+    <h1>Embedded System<br>Research <em>Center</em></h1>
+    <p class="sub">The official members portal for the ESRC committee — manage memberships, cast your vote, track live results, and explore the organization structure.</p>
+
+    <div class="stats-row">
+      <div class="stat-chip">
+        <div class="stat-n" id="total-pill">0</div>
+        <div class="stat-l">Voters</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-n">46</div>
+        <div class="stat-l">Total Seats</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-n">10</div>
+        <div class="stat-l">Elected</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-n">8</div>
+        <div class="stat-l">Auto-Roles</div>
+      </div>
+      <div class="stat-chip">
+        <div class="stat-n" id="voted-pill">0</div>
+        <div class="stat-l">Voted</div>
+      </div>
+    </div>
+
+    <div class="hero-btns">
+      <button class="btn btn-jade" onclick="navTo('voter')">🗳️ Cast Your Vote</button>
+      <button class="btn btn-ghost" onclick="navTo('org')">🏛️ View Structure</button>
+      <button class="btn btn-ghost" onclick="navTo('register')">📝 Register</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ORG STRUCTURE ══ -->
+<div id="page-org" class="page">
+  <div class="sec-hdr">
+    <h2>🏛️ Organization Structure</h2>
+    <p>The full committee hierarchy for the ESRC 2026–2027 term — 46 seats across 10 departments.</p>
+  </div>
+
+  <!-- TOP LEADERSHIP VISUAL TREE -->
+  <div class="card" style="padding:40px;margin-bottom:28px;overflow:hidden">
+    <div style="text-align:center;margin-bottom:40px">
+      <div style="font-size:11px;font-family:var(--font-mono);color:var(--jade);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">Top Leadership</div>
+
+      <!-- PRESIDENT -->
+      <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+        <div class="org-card tier-0" style="display:inline-block;text-align:center">
+          <div class="oc-role">Chief Executive</div>
+          <div class="oc-name">President</div>
+          <div class="oc-badge">1 Seat</div>
+        </div>
+
+        <!-- CONNECTOR LINE DOWN -->
+        <div style="width:2px;height:36px;background:linear-gradient(to bottom,var(--border-jade),var(--border));flex-shrink:0"></div>
+
+        <!-- HORIZONTAL CONNECTOR -->
+        <div style="display:flex;position:relative;gap:32px;align-items:flex-start">
+          <!-- Left bar -->
+          <div style="position:absolute;top:0;left:calc(50% - 130px);right:calc(50% - 130px);height:2px;background:var(--border-jade)"></div>
+
+          <!-- VP-1 (auto) -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+            <div style="width:2px;height:28px;background:var(--border-jade)"></div>
+            <div class="org-card tier-1" style="text-align:center;position:relative">
+              <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--amber);color:#000;font-size:9px;font-weight:700;padding:2px 7px;border-radius:var(--r-pill);font-family:var(--font-mono);white-space:nowrap">AUTO · Runner-Up</div>
+              <div class="oc-role">Auto-Assigned</div>
+              <div class="oc-name">Vice President - 1</div>
+              <div class="oc-badge">1 Auto</div>
+            </div>
+          </div>
+
+          <!-- VP-2 (elected) -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+            <div style="width:2px;height:28px;background:var(--border-jade)"></div>
+            <div class="org-card tier-1" style="text-align:center">
+              <div class="oc-role">Elected · Batch 64–65</div>
+              <div class="oc-name">Vice President - 2</div>
+              <div class="oc-badge">1 Seat</div>
+            </div>
+          </div>
+
+          <!-- Chief of Staff -->
+          <div style="display:flex;flex-direction:column;align-items:center;gap:0">
+            <div style="width:2px;height:28px;background:var(--border-jade)"></div>
+            <div class="org-card tier-1" style="text-align:center">
+              <div class="oc-role">Elected · Batch 63–65</div>
+              <div class="oc-name">Chief of Staff</div>
+              <div class="oc-badge">1 Seat</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GS PANEL -->
+    <div style="text-align:center;margin-bottom:32px">
+      <div style="font-size:11px;font-family:var(--font-mono);color:var(--jade);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px">General Secretary Panel</div>
+      <div style="display:flex;flex-direction:column;align-items:center">
+        <div class="org-card tier-0" style="display:inline-block;text-align:center;min-width:220px">
+          <div class="oc-role">Elected · Batch 63–64</div>
+          <div class="oc-name">General Secretary</div>
+          <div class="oc-badge">1 Seat</div>
+        </div>
+        <div style="width:2px;height:28px;background:linear-gradient(to bottom,var(--border-jade),var(--border))"></div>
+        <div style="display:flex;gap:24px">
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div style="width:2px;height:20px;background:var(--border)"></div>
+            <div class="org-card tier-1" style="text-align:center">
+              <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--amber);color:#000;font-size:9px;font-weight:700;padding:2px 7px;border-radius:var(--r-pill);font-family:var(--font-mono);white-space:nowrap">AUTO · Runner-Up</div>
+              <div class="oc-role">Auto-Assigned</div>
+              <div class="oc-name">AGS - 1</div>
+              <div class="oc-badge">1 Auto</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div style="width:2px;height:20px;background:var(--border)"></div>
+            <div class="org-card tier-1" style="text-align:center">
+              <div class="oc-role">Elected · Batch 66+</div>
+              <div class="oc-name">AGS - 2</div>
+              <div class="oc-badge">1 Seat</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:12px;margin:32px 0 16px">
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <div style="font-size:11px;font-family:var(--font-mono);color:var(--jade);letter-spacing:2px;text-transform:uppercase;white-space:nowrap">Finance · Batch 63–67</div>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+    </div>
+    <div style="display:flex;justify-content:center;gap:20px;flex-wrap:wrap">
+      <div class="org-card tier-2" style="text-align:center">
+        <div class="oc-role">Elected</div>
+        <div class="oc-name">Treasurer</div>
+        <div class="oc-badge">1 Seat</div>
+      </div>
+      <div class="org-card tier-2" style="text-align:center">
+        <div style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--amber);color:#000;font-size:9px;font-weight:700;padding:2px 7px;border-radius:var(--r-pill);font-family:var(--font-mono);white-space:nowrap">AUTO</div>
+        <div class="oc-role">Auto-Assigned</div>
+        <div class="oc-name">Asst. Treasurer</div>
+        <div class="oc-badge">1 Auto</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEPARTMENTS GRID -->
+  <div style="font-size:11px;font-family:var(--font-mono);color:var(--jade);letter-spacing:2px;text-transform:uppercase;margin-bottom:20px">Executive Departments</div>
+  <div class="dept-grid">
+
+    <div class="dept-card">
+      <span class="dept-icon">⚙️</span>
+      <div class="dept-name">Organizing</div>
+      <div class="dept-tag">7 members · Batch 63–67</div>
+      <div class="dept-roles">
+        <div class="dept-role"><span>Organizing Secretary</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Asst. Organizing Sec.</span><span class="role-count">1 Auto</span></div>
+        <div class="dept-role"><span>Executive Members</span><span class="role-count">5</span></div>
+      </div>
+    </div>
+
+    <div class="dept-card">
+      <span class="dept-icon">🏢</span>
+      <div class="dept-name">Office</div>
+      <div class="dept-tag">5 members · Batch 63–67</div>
+      <div class="dept-roles">
+        <div class="dept-role"><span>Office Secretary</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Asst. Office Sec.</span><span class="role-count">1 Auto</span></div>
+        <div class="dept-role"><span>Executive Members</span><span class="role-count">3</span></div>
+      </div>
+    </div>
+
+    <div class="dept-card">
+      <span class="dept-icon">📱</span>
+      <div class="dept-name">Media &amp; Press</div>
+      <div class="dept-tag">6 members · Batch 63–67</div>
+      <div class="dept-roles">
+        <div class="dept-role"><span>Media Secretary</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Asst. Media Sec.</span><span class="role-count">1 Auto</span></div>
+        <div class="dept-role"><span>Press Secretary</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Asst. Press Sec.</span><span class="role-count">1 Auto</span></div>
+        <div class="dept-role"><span>Additional Executives</span><span class="role-count">2</span></div>
+      </div>
+    </div>
+
+    <div class="dept-card">
+      <span class="dept-icon">👩‍💼</span>
+      <div class="dept-name">Women's Division</div>
+      <div class="dept-tag">2 members · Special Plan</div>
+      <div class="dept-roles">
+        <div class="dept-role"><span>Women's Secretary</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Joint Women's Sec.</span><span class="role-count">1 Auto</span></div>
+      </div>
+    </div>
+
+    <div class="dept-card">
+      <span class="dept-icon">🤝</span>
+      <div class="dept-name">Membership Development</div>
+      <div class="dept-tag">6 members · Batch 63–67</div>
+      <div class="dept-roles">
+        <div class="dept-role"><span>Coordinator</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Executive Members</span><span class="role-count">5</span></div>
+      </div>
+    </div>
+
+    <div class="dept-card">
+      <span class="dept-icon">🔬</span>
+      <div class="dept-name">Research &amp; Development</div>
+      <div class="dept-tag">6 members · Batch 63–67</div>
+      <div class="dept-roles">
+        <div class="dept-role"><span>R&amp;D Secretary</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Executive Members</span><span class="role-count">5</span></div>
+      </div>
+    </div>
+
+    <div class="dept-card">
+      <span class="dept-icon">🎨</span>
+      <div class="dept-name">Design &amp; Technical</div>
+      <div class="dept-tag">5 members · Batch 63–67</div>
+      <div class="dept-roles">
+        <div class="dept-role"><span>Graphics Designer</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Asst. Graphics Designer</span><span class="role-count">1 Auto</span></div>
+        <div class="dept-role"><span>Video Editor</span><span class="role-count">1</span></div>
+        <div class="dept-role"><span>Technical Executive</span><span class="role-count">2</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- LEGEND -->
+  <div class="card" style="padding:20px 28px;display:flex;gap:24px;flex-wrap:wrap;align-items:center">
+    <span style="font-size:12px;color:var(--txt3);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:1px">Legend:</span>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+      <div style="width:12px;height:12px;border-radius:3px;background:var(--jade-dim);border:1px solid var(--border-jade)"></div>
+      <span style="color:var(--txt2)">Directly Elected Position</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+      <div style="width:12px;height:12px;border-radius:3px;background:var(--amber-dim);border:1px solid rgba(255,214,10,0.3)"></div>
+      <span style="color:var(--txt2)">Auto-Assigned (Runner-Up)</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px">
+      <div style="width:12px;height:12px;border-radius:3px;background:var(--glass);border:1px solid var(--border)"></div>
+      <span style="color:var(--txt2)">Appointed Executive Member</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MEMBERS DIRECTORY ══ -->
+<div id="page-members" class="page">
+  <div class="sec-hdr-row">
+    <div class="sec-hdr" style="margin-bottom:0">
+      <h2>👥 Members Directory</h2>
+      <p>All registered and approved ESRC members for the 2026–2027 term.</p>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="renderMembersPage()">↻ Refresh</button>
+  </div>
+  <div class="filter-bar">
+    <input type="text" id="members-search" placeholder="Search by name, ID, or department…" oninput="renderMembersPage()">
+    <button class="filter-pill active" id="fp-all" onclick="setMemberFilter('all',this)">All</button>
+    <button class="filter-pill" id="fp-voted" onclick="setMemberFilter('voted',this)">Voted</button>
+    <button class="filter-pill" id="fp-pending" onclick="setMemberFilter('pending',this)">Pending</button>
+  </div>
+  <div id="members-count" style="font-size:13px;color:var(--txt3);font-family:var(--font-mono);margin-bottom:20px"></div>
+  <div id="members-grid" class="member-grid"></div>
+</div>
+
+<!-- ══ CANDIDATES LIST ══ -->
+<div id="page-candidates-list" class="page">
+  <div class="live-hero" style="margin-bottom:36px">
+    <div class="live-icon">🎖️</div>
+    <div>
+      <h2>Meet the Candidates</h2>
+      <p>All approved candidates for the ESRC Committee Elections 2026–2027.</p>
+    </div>
+  </div>
+  <div id="candidates-list-body"></div>
+</div>
+
+<!-- ══ GUIDELINES ══ -->
+<div id="page-guidelines" class="page">
+  <div class="live-hero" style="margin-bottom:28px;flex-wrap:wrap;gap:16px">
+    <div style="display:flex;align-items:center;gap:24px;flex:1">
+      <div class="live-icon">📄</div>
+      <div>
+        <h2>Election Guidelines</h2>
+        <p>Official rules and regulations for the ESRC Committee Elections 2026–2027.</p>
+      </div>
+    </div>
+    <a href="https://docs.google.com/document/d/1d46FXWa8FoVuqKWHoZFdBOtPES-SGhhxRwt_Gz3JsQ4/export?format=pdf" class="btn btn-jade" style="text-decoration:none;flex-shrink:0">⬇️ Download PDF</a>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden;height:75vh;border-radius:var(--r-lg)">
+    <iframe src="https://docs.google.com/document/d/1d46FXWa8FoVuqKWHoZFdBOtPES-SGhhxRwt_Gz3JsQ4/preview" width="100%" height="100%" style="border:none;background:#fff"></iframe>
+  </div>
+</div>
+
+<!-- ══ REGISTRATION ══ -->
+<div id="page-register" class="page">
+  <div id="reg-wrapper" class="card" style="max-width:720px;margin:0 auto;padding:40px">
+    <div class="gate-icon">📝</div>
+    <div class="gate-title">Registration</div>
+    <div class="gate-sub">Apply as a voter or candidate. All submissions require admin approval before activation.</div>
+
+    <div class="tabs" style="margin-bottom:28px">
+      <button class="tab active" onclick="switchRegTab('voter',this)">Voter Registration</button>
+      <button class="tab" onclick="switchRegTab('candidate',this)">Candidate Application</button>
+    </div>
+
+    <!-- VOTER FORM -->
+    <div id="reg-voter-form" style="text-align:left">
+      <div class="form-grid">
+        <div class="fg"><label>Full Name *</label><input type="text" id="pub-nv-name" placeholder="Full name"/></div>
+        <div class="fg"><label>Student ID *</label><input type="text" id="pub-nv-sid" placeholder="e.g. 241-15-519"/></div>
+        <div class="fg"><label>Email</label><input type="email" id="pub-nv-email" placeholder="name@diu.edu.bd"/></div>
+        <div class="fg"><label>Department</label><input type="text" id="pub-nv-dept" placeholder="e.g. CSE"/></div>
+        <div class="fg full"><label>Batch</label><input type="text" id="pub-nv-batch" placeholder="e.g. Batch 65"/></div>
+      </div>
+      <div style="margin-top:28px">
+        <button class="btn btn-jade" style="width:100%;padding:15px;font-size:16px" id="btn-pub-add-voter" onclick="submitPublicVoter()">Submit Registration</button>
+      </div>
+    </div>
+
+    <!-- CANDIDATE FORM -->
+    <div id="reg-cand-form" style="display:none;text-align:left">
+      <div class="form-grid">
+        <div class="fg"><label>Full Name *</label><input type="text" id="pub-nc-name" placeholder="Candidate name"/></div>
+        <div class="fg"><label>Student ID *</label><input type="text" id="pub-nc-sid" placeholder="e.g. 241-15-519"/></div>
+        <div class="fg"><label>Target Position *</label>
+          <select id="pub-nc-pos">
+            <option value="">— Select Position —</option>
+            <optgroup label="Phase 1 · Leadership">
+              <option value="President">President</option>
+              <option value="Vice President - 2">Vice President - 2</option>
+              <option value="General Secretary">General Secretary</option>
+              <option value="Assistant General Secretary - 2">Assistant General Secretary - 2</option>
+              <option value="Chief of Staff">Chief of Staff</option>
+              <option value="Treasurer">Treasurer</option>
+            </optgroup>
+            <optgroup label="Phase 2 · Executive">
+              <option value="Women's Secretary">Women's Secretary</option>
+              <option value="Media Secretary">Media Secretary</option>
+              <option value="Office Secretary">Office Secretary</option>
+              <option value="Organizing Secretary">Organizing Secretary</option>
+              <option value="Press Secretary">Press Secretary</option>
+              <option value="Graphics Designer">Graphics Designer</option>
+              <option value="Video Editor">Video Editor</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="fg"><label>Department</label><input type="text" id="pub-nc-dept" placeholder="e.g. CSE"/></div>
+        <div class="fg"><label>Batch</label><input type="text" id="pub-nc-batch" placeholder="e.g. Batch 65"/></div>
+        <div class="fg"><label>Photo URL</label><input type="text" id="pub-nc-image" placeholder="https://…/photo.jpg"/></div>
+        <div class="fg"><label>Portfolio Link</label><input type="url" id="pub-nc-portfolio" placeholder="GitHub / LinkedIn / Drive"/></div>
+        <div class="fg full"><label>Campaign Bio / Manifesto</label><textarea id="pub-nc-bio" placeholder="Your vision and goals…" style="min-height:80px"></textarea></div>
+        <div class="fg full" style="margin-top:12px">
+          <label style="font-size:13px;color:var(--jade);text-transform:none;letter-spacing:0;margin-bottom:10px">Terms &amp; Conditions *</label>
+          <div class="terms-box">
+            <strong>১. সাধারণ যোগ্যতা ও শর্তাবলী</strong><br>
+            কমিটির যেকোনো পদে নির্বাচনের জন্য প্রার্থীকে অবশ্যই ESRC-এর একজন সক্রিয় সদস্য হতে হবে।<br><br>
+            <strong>কার্যনির্বাহী পরিষদ নির্বাচনে অংশগ্রহণের বিশেষ শর্ত:</strong>
+            <ul>
+              <li>পূর্বে সংগঠনে কাজ করেছে এমন সদস্যরা স্বাভাবিক নিয়মে নির্বাচনে অংশ নিতে পারবে।</li>
+              <li>নতুনভাবে যোগদানকারী সদস্যদের (ব্যাচ ৬৬ থেকে ৬৩) ক্ষেত্রে কমপক্ষে একটি বিশেষ শর্ত পূরণ করতে হবে: একাডেমিক সিজিপিএ ৩.৫০+ অথবা প্রমাণিত Exceptional Skill।</li>
+            </ul>
+            <strong>বিশেষ পূর্বশর্ত:</strong><br>
+            প্রেসিডেন্ট, জেনারেল সেক্রেটারি, ভাইস প্রেসিডেন্ট বা যেকোনো সম্পাদকীয় পদে নির্বাচনের জন্য প্রার্থীকে অবশ্যই পূর্বে এক্সিকিউটিভ মেম্বার হিসেবে দায়িত্ব পালনের অভিজ্ঞতা থাকতে হবে।<br><br>
+            <strong>প্রেসিডেন্ট ও জেনারেল সেক্রেটারি পদের জন্য:</strong> ন্যূনতম ১–২ বছরের কাজের অভিজ্ঞতা, Contributing Past, এবং কমপক্ষে ২টি সম্পন্ন প্রজেক্ট বা প্রমাণিত Exceptional Skill (3D CAD, Circuit Design, Graphics, C Programming, Web Dev, Backend, Mobile App) থাকতে হবে।
+          </div>
+          <label style="display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer;text-transform:none;font-size:14px;font-weight:normal;color:var(--txt2)">
+            <input type="checkbox" id="pub-nc-terms" style="margin-top:3px;width:16px;height:16px;flex-shrink:0;accent-color:var(--jade)">
+            <span>আমি উপরের সকল শর্তাবলী পড়েছি এবং মেনে নিচ্ছি।</span>
+          </label>
+        </div>
+      </div>
+      <div style="margin-top:28px">
+        <button class="btn btn-jade" style="width:100%;padding:15px;font-size:16px" id="btn-pub-add-cand" onclick="submitPublicCandidate()">Submit Application</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="reg-closed-msg" style="display:none;max-width:560px;margin:0 auto;padding:48px;text-align:center">
+    <div style="font-size:3.5rem;margin-bottom:20px">🛑</div>
+    <h3 style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;margin-bottom:10px">Registration Closed</h3>
+    <p style="color:var(--txt2);line-height:1.6">The registration window is currently closed. Contact the election administrator if you believe this is an error.</p>
+  </div>
+</div>
+
+<!-- ══ PAYMENT ══ -->
+<div id="page-payment" class="page">
+  <div class="card" style="max-width:680px;margin:0 auto;padding:40px">
+    <div class="gate-icon">💳</div>
+    <div class="gate-title">Nomination Fee</div>
+    <div class="gate-sub">Only for admin-approved candidates. Pay the ৳300 nomination fee and submit your transaction ID.</div>
+
+    <div style="background:rgba(0,230,118,0.04);border:1px solid var(--border-jade);border-radius:var(--r-md);padding:28px;margin-bottom:28px">
+      <div style="font-size:14px;color:var(--txt2);margin-bottom:16px">Send Money via:</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px">
+        <div style="display:flex;align-items:center;gap:8px;background:rgba(226,19,110,0.12);border:1px solid rgba(226,19,110,0.25);padding:10px 18px;border-radius:var(--r-sm);font-size:15px">
+          <span style="font-weight:700;color:#e2136e">bKash:</span>
+          <span style="font-family:var(--font-mono);font-weight:600;letter-spacing:1px">01645479277</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;background:rgba(247,102,34,0.12);border:1px solid rgba(247,102,34,0.25);padding:10px 18px;border-radius:var(--r-sm);font-size:15px">
+          <span style="font-weight:700;color:#f76622">Nagad:</span>
+          <span style="font-family:var(--font-mono);font-weight:600;letter-spacing:1px">01309250507</span>
+        </div>
+      </div>
+      <div style="text-align:center;background:rgba(0,0,0,0.2);border:1px solid var(--border);padding:20px;border-radius:var(--r-sm)">
+        <div style="font-size:12px;font-family:var(--font-mono);color:var(--txt3);margin-bottom:6px;text-transform:uppercase;letter-spacing:1px">Nomination Fee</div>
+        <div style="font-family:var(--font-head);font-size:2.5rem;font-weight:800;color:var(--jade)">৳300</div>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="fg full"><label>Your Candidate Student ID *</label><input type="text" id="pay-sid" placeholder="e.g. 241-15-519"/></div>
+      <div class="fg"><label>Payer Full Name *</label><input type="text" id="pay-name" placeholder="Sender name"/></div>
+      <div class="fg"><label>Amount Sent (৳) *</label><input type="number" id="pay-amount" value="300" readonly style="opacity:0.6;cursor:not-allowed"/></div>
+      <div class="fg"><label>Sender Number *</label><input type="text" id="pay-number" placeholder="01XXXXXXXXX"/></div>
+      <div class="fg full"><label>Transaction ID (TrxID) *</label><input type="text" id="pay-trx" placeholder="Enter TXN ID…"/></div>
+    </div>
+    <div style="margin-top:28px">
+      <button class="btn btn-jade" style="width:100%;padding:15px;font-size:16px" id="btn-submit-payment" onclick="submitPayment()">Submit Payment Details</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VOTER ══ -->
+<div id="page-voter" class="page">
+  <div class="card gate-wrap" id="voter-gate" style="padding:40px">
+    <div class="gate-icon">🗳️</div>
+    <div class="gate-title">Access Ballot</div>
+    <div class="gate-sub">Enter your Student ID exactly as registered. You will vote for all positions in one secure session.</div>
+    <div class="inp-wrap">
+      <span class="inp-ico">▶</span>
+      <input type="text" id="voter-id-input" placeholder="e.g. 241-15-519" onkeydown="if(event.key==='Enter')verifyVoter()"/>
+    </div>
+    <button class="btn btn-jade" style="width:100%;padding:14px;font-size:16px" onclick="verifyVoter()" id="btn-verify">Continue →</button>
+    <div class="err-box" id="gate-err"></div>
+  </div>
+
+  <div id="ballot-section" style="display:none">
+    <div class="ballot-hdr">
+      <div class="bh-av">🧑‍💻</div>
+      <div style="flex:1">
+        <div class="bh-name" id="bh-name"></div>
+        <div class="bh-meta" id="bh-meta"></div>
+      </div>
+      <div class="bh-hint">Select <b>one</b> per position.<br>Runner-ups auto-assigned.</div>
+    </div>
+
+    <div class="progress-container">
+      <div class="progress-tracker">
+        <span class="pt-label">Progress</span>
+        <div class="pt-bar-wrap"><div class="pt-bar" id="pt-bar"></div></div>
+        <span class="pt-count" id="pt-count">0 / 0</span>
+      </div>
+    </div>
+
+    <div id="ballot-body"></div>
+
+    <div class="submit-zone">
+      <h3>Review &amp; Submit</h3>
+      <p>Check your choices below. Once submitted, your vote is final and cannot be changed.</p>
+      <div class="sel-summary" id="sel-summary"></div>
+      <button class="btn btn-jade" style="width:100%;max-width:340px;padding:16px;font-size:17px" id="btn-submit" onclick="submitVote()">Submit Ballot</button>
+    </div>
+  </div>
+
+  <div class="card" id="success-section" style="display:none">
+    <div class="success-wrap">
+      <div class="s-icon">🚀</div>
+      <div class="s-title">Vote Recorded</div>
+      <p class="s-sub">Thank you, <strong id="success-name"></strong>. Your ballot for the ESRC Committee Elections 2026–2027 has been securely recorded.</p>
+      <div class="s-box">
+        <strong>📋 Post-Election Protocol</strong>
+        <ul>
+          <li>Your votes instantly update live tallies.</li>
+          <li>President runner-up auto-inherits VP-1.</li>
+          <li>General Secretary runner-up inherits AGS-1.</li>
+          <li>Executive runner-ups inherit Assistant roles.</li>
+        </ul>
+      </div>
+      <button class="btn btn-ghost" onclick="location.reload()">↩ Return Home</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LIVE RESULTS ══ -->
+<div id="page-live" class="page">
+  <div class="live-hero">
+    <div class="live-icon">📡</div>
+    <div class="live-hero-txt">
+      <h2>Live Results</h2>
+      <p>Real-time vote tallies for all positions. Percentages show share of votes for each role.</p>
+    </div>
+    <div class="live-meta">
+      <div class="lm-voted" id="lv-voted">0</div>
+      <div class="lm-label">Total Votes Cast</div>
+      <div class="lm-pct" id="lv-pct">of 0 registered</div>
+    </div>
+  </div>
+
+  <div class="live-refresh">
+    <div class="refresh-badge">
+      <span class="refresh-dot"></span>
+      <span style="color:var(--jade);font-weight:700;margin-left:4px">Live Sync Active</span>
+    </div>
+    <div style="margin-left:auto;font-size:12px;color:var(--txt3);font-family:var(--font-mono)" id="lv-lastupdate">—</div>
+  </div>
+
+  <div class="live-overall" id="lv-overall"></div>
+  <div id="lv-body"></div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="page-admin" class="page">
+  <div id="admin-gate" class="gate-wrap" style="padding-top:40px">
+    <div class="card" style="padding:36px;max-width:480px;margin:0 auto">
+      <div style="font-family:var(--font-head);font-size:1.8rem;font-weight:800;text-align:center;margin-bottom:28px">🛡️ Admin Access</div>
+      <div class="fg" style="margin-bottom:24px">
+        <label>Master Password</label>
+        <input type="password" id="admin-pass" placeholder="Enter password…" onkeydown="if(event.key==='Enter')adminLogin()"/>
+      </div>
+      <button class="btn btn-jade" style="width:100%;padding:14px" onclick="adminLogin()">Authenticate</button>
+      <div class="err-box" id="admin-err"></div>
+    </div>
+  </div>
+
+  <div id="admin-panel" style="display:none">
+    <div class="admin-hdr">
+      <div>
+        <h2>Control Center</h2>
+        <p>Manage voters, candidates, and system configuration.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+        <div class="toggle-row">
+          <span>Registration</span>
+          <label class="toggle"><input type="checkbox" id="reg-toggle" onchange="toggleRegistration()"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Accept Votes</span>
+          <label class="toggle"><input type="checkbox" id="elec-toggle" onchange="toggleElection()"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Public Results</span>
+          <label class="toggle"><input type="checkbox" id="live-toggle" onchange="toggleLive()"><span class="slider"></span></label>
+        </div>
+        <button class="btn btn-danger" onclick="adminLogout()" style="font-size:13px">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchATab('voters',this)">Voters (<span id="atab-vc">0</span>)</button>
+      <button class="tab" onclick="switchATab('candidates',this)">Candidates</button>
+      <button class="tab" onclick="switchATab('results',this)">Reports</button>
+    </div>
+
+    <!-- VOTERS TAB -->
+    <div id="atab-voters">
+      <div class="card" style="padding:28px;margin-bottom:20px">
+        <div class="sec-hdr-row" style="margin-bottom:20px">
+          <div>
+            <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:700;margin-bottom:4px">Voter Directory</div>
+            <div style="font-size:13px;color:var(--txt3)" id="voter-count-lbl">—</div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-ghost btn-sm" onclick="renderVoterTable()">↻ Refresh</button>
+            <button class="btn btn-jade btn-sm" onclick="downloadVoterPDF()">📄 PDF</button>
+          </div>
+        </div>
+        <div class="filter-bar" style="margin-bottom:20px">
+          <input type="text" placeholder="Search by name, ID or department…" oninput="filterVoters(this.value)" style="flex:1;min-width:200px"/>
+        </div>
+        <div class="twrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Student ID</th><th>Dept</th><th>Batch</th><th>Status</th><th>Approval</th><th>Actions</th></tr></thead>
+            <tbody id="voter-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CANDIDATES TAB -->
+    <div id="atab-candidates" style="display:none">
+      <div class="card" style="padding:28px">
+        <div class="sec-hdr-row" style="margin-bottom:20px">
+          <div>
+            <div style="font-family:var(--font-head);font-size:1.2rem;font-weight:700;margin-bottom:4px">Candidate Directory</div>
+            <div style="font-size:13px;color:var(--txt3)">Review, approve, and manage candidates.</div>
+          </div>
+          <button class="btn btn-jade btn-sm" onclick="downloadCandidatePDF()">📄 PDF</button>
+        </div>
+        <div class="twrap">
+          <table>
+            <thead><tr><th>#</th><th>Photo</th><th>Name</th><th>Position</th><th>Dept</th><th>Portfolio</th><th>Payment</th><th>TrxID</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="cand-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div id="atab-results" style="display:none">
+      <div class="live-overall" style="margin-bottom:24px">
+        <div class="ov-card"><div class="ov-n" id="r-total">—</div><div class="ov-l">Voters</div></div>
+        <div class="ov-card"><div class="ov-n" id="r-voted">—</div><div class="ov-l">Voted</div></div>
+        <div class="ov-card"><div class="ov-n" id="r-pct">—</div><div class="ov-l">Turnout</div></div>
+        <div class="ov-card"><div class="ov-n" id="r-pos">10</div><div class="ov-l">Elected</div></div>
+        <div class="ov-card"><div class="ov-n">8</div><div class="ov-l">Auto-Roles</div></div>
+      </div>
+      <div class="card" style="padding:28px">
+        <div style="font-family:var(--font-head);font-size:1.3rem;font-weight:800;margin-bottom:6px">Final Report</div>
+        <div style="font-size:14px;color:var(--txt3);margin-bottom:24px">Breakdown of winners and auto-assigned runner-ups.</div>
+        <div id="results-body"><div class="empty"><span class="ei">📭</span><p>Awaiting votes…</p></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div id="toast"></div>
+
+<footer>
+  <strong>ESRC</strong> — Embedded System Research Center<br>
+  <span style="margin-top:6px;display:block">2026–2027 · Secure Election Portal</span>
+</footer>
+
+<script>
+// ══ SUPABASE ══
+const SUPABASE_URL      = 'https://pxqruwscthmedqmnaruz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_58wOpVLaXUajnX0fUdtWPQ_ByhqfzXd';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ══ POSITIONS ══
+const POSITIONS = [
+  {id:'president',  name:'President',                        phase:1, batchNote:'Batch 61–63', runnerUpRole:'Vice President - 1'},
+  {id:'vp2',        name:'Vice President - 2',               phase:1, batchNote:'Batch 64–65', runnerUpRole:null},
+  {id:'gs',         name:'General Secretary',                phase:1, batchNote:'Batch 63–64', runnerUpRole:'Assistant General Secretary - 1'},
+  {id:'ags2',       name:'Assistant General Secretary - 2',  phase:1, batchNote:'Batch 66+',   runnerUpRole:null},
+  {id:'cos',        name:'Chief of Staff',                   phase:1, batchNote:'Batch 63–65', runnerUpRole:'Assistant Chief of Staff'},
+  {id:'treasurer',  name:'Treasurer',                        phase:1, batchNote:'Batch 63–67', runnerUpRole:'Assistant Treasurer'},
+  {id:'womens',     name:"Women's Secretary",                phase:2, batchNote:'Batch 63–67', runnerUpRole:"Joint Women's Secretary"},
+  {id:'media',      name:'Media Secretary',                  phase:2, batchNote:'Batch 63–67', runnerUpRole:'Assistant Media Secretary'},
+  {id:'office',     name:'Office Secretary',                 phase:2, batchNote:'Batch 63–67', runnerUpRole:'Assistant Office Secretary'},
+  {id:'organizing', name:'Organizing Secretary',             phase:2, batchNote:'Batch 63–67', runnerUpRole:'Assistant Organizing Secretary'},
+  {id:'press',      name:'Press Secretary',                  phase:2, batchNote:'Batch 63–67', runnerUpRole:'Assistant Press Secretary'},
+  {id:'graphics',   name:'Graphics Designer',                phase:2, batchNote:'Batch 63–67', runnerUpRole:'Assistant Graphics Designer'},
+  {id:'video',      name:'Video Editor',                     phase:2, batchNote:'Batch 63–67', runnerUpRole:null},
+];
+
+// ══ STATE ══
+let voters=[], candidates=[], votes={}, selections={};
+let registrationOpen=true, electionOpen=true, liveResultsOpen=true;
+let currentVoter=null, lastDataHash='', vFilter='', memberFilter='all';
+const ADMIN_PASS='admin123';
+
+// ══ INIT ══
+window.addEventListener('DOMContentLoaded', async ()=>{
+  await fetchData();
+  const lo = document.getElementById('loading-overlay');
+  lo.style.opacity='0';
+  setTimeout(()=>lo.style.display='none',500);
+  setInterval(fetchData, 1200);
+});
+
+async function fetchData(){
+  try{
+    const [{data:settings},{data:vData},{data:cData},{data:vtData}] = await Promise.all([
+      sb.from('election_settings').select('*').single(),
+      sb.from('voters').select('*'),
+      sb.from('candidates').select('*'),
+      sb.from('votes').select('*')
+    ]);
+
+    const hash = JSON.stringify({settings,vData,cData,vtData});
+    if(hash===lastDataHash) return;
+    lastDataHash=hash;
+
+    if(settings){
+      registrationOpen = settings.registration_open!==false;
+      electionOpen     = settings.is_open;
+      liveResultsOpen  = settings.live_results_public;
+      updateStatusUI();
+    }
+
+    if(vData) voters = vData.map(v=>({
+      id:v.id, name:v.full_name, sid:v.student_id,
+      email:v.email, dept:v.department, batch:v.batch,
+      voted:v.has_voted, isApproved:v.is_approved!==false
+    }));
+
+    if(cData) candidates = cData.map(c=>({
+      id:c.id, name:c.full_name, sid:c.student_id,
+      position:c.target_position, dept:c.department, batch:c.batch,
+      bio:c.bio, imageUrl:c.image_url, isApproved:c.is_approved!==false,
+      paymentNumber:c.payment_number, trxId:c.transaction_id, portfolioLink:c.portfolio_link
+    }));
+
+    votes={};
+    if(vtData) vtData.forEach(v=>{
+      if(!votes[v.voter_id]) votes[v.voter_id]={};
+      votes[v.voter_id][v.target_position]=v.candidate_id;
+    });
+
+    const approved = voters.filter(v=>v.isApproved).length;
+    const voted    = voters.filter(v=>v.voted||votes[v.id]).length;
+    setEl('total-pill',approved);
+    setEl('voted-pill',voted);
+
+    const activePage = document.querySelector('.page.active')?.id||'';
+    if(activePage==='page-admin'){renderVoterTable();renderCandTable();if(document.getElementById('atab-results').style.display!=='none')renderResults();}
+    if(activePage==='page-candidates-list') renderCandidatesPage();
+    if(activePage==='page-live') renderLive();
+    if(activePage==='page-members') renderMembersPage();
+
+    const lu=document.getElementById('lv-lastupdate');
+    if(lu) lu.textContent='Last sync: '+new Date().toLocaleTimeString();
+  }catch(e){console.error('Fetch error:',e);}
+}
+
+function updateStatusUI(){
+  const bar=document.getElementById('status-bar'), txt=document.getElementById('status-text');
+  const rt=document.getElementById('reg-toggle'), et=document.getElementById('elec-toggle'), lt=document.getElementById('live-toggle');
+  if(rt) rt.checked=registrationOpen;
+  if(et) et.checked=electionOpen;
+  if(lt) lt.checked=liveResultsOpen;
+
+  const rw=document.getElementById('reg-wrapper'), rm=document.getElementById('reg-closed-msg');
+  if(rw&&rm){ rw.style.display=registrationOpen?'':'none'; rm.style.display=registrationOpen?'none':'block'; }
+
+  bar.className=electionOpen?'':'closed';
+  txt.textContent=electionOpen?'Voting Active — Elections 2026–2027':'Voting Closed';
+}
+
+// ══ NAVIGATION ══
+let currentPage='home';
+function navTo(p){ showPage(p); }
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>{x.classList.remove('active');x.style.display='';});
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById('page-'+p);
+  if(pg) pg.classList.add('active');
+  currentPage=p;
+  if(p==='voter') resetGate();
+  if(p==='admin'){renderVoterTable();renderCandTable();}
+  if(p==='live') renderLive();
+  if(p==='candidates-list') renderCandidatesPage();
+  if(p==='members') renderMembersPage();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function switchRegTab(type,btn){
+  document.querySelectorAll('#page-register .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('reg-voter-form').style.display=type==='voter'?'':'none';
+  document.getElementById('reg-cand-form').style.display=type==='candidate'?'':'none';
+}
+
+// ══ MEMBERS PAGE ══
+let memberFilter2='all';
+function setMemberFilter(f,btn){
+  memberFilter2=f;
+  document.querySelectorAll('.filter-pill').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMembersPage();
+}
+
+function renderMembersPage(){
+  const q=(document.getElementById('members-search')?.value||'').toLowerCase();
+  let list=voters.filter(v=>v.isApproved);
+
+  if(memberFilter2==='voted') list=list.filter(v=>v.voted||votes[v.id]);
+  if(memberFilter2==='pending') list=list.filter(v=>!(v.voted||votes[v.id]));
+
+  if(q) list=list.filter(v=>
+    v.name.toLowerCase().includes(q)||
+    v.sid.toLowerCase().includes(q)||
+    (v.dept||'').toLowerCase().includes(q)||
+    (v.batch||'').toLowerCase().includes(q)
+  );
+
+  const countEl=document.getElementById('members-count');
+  if(countEl) countEl.textContent=`Showing ${list.length} of ${voters.filter(v=>v.isApproved).length} approved members`;
+
+  const grid=document.getElementById('members-grid');
+  if(!grid) return;
+
+  if(!list.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><span class="ei">🔍</span><p>No members found.</p></div>';
+    return;
+  }
+
+  grid.innerHTML=list.map(v=>{
+    const hasVoted=v.voted||votes[v.id];
+    return `<div class="member-card">
+      <div class="member-av" ${''/* no image for voters */}>${v.name.trim()[0]}</div>
+      <div class="member-name">${esc(v.name)}</div>
+      <div class="member-id">${esc(v.sid)}</div>
+      <div class="member-role">ESRC Member</div>
+      <div class="member-dept">${esc(v.dept||'—')} ${v.batch?'· '+esc(v.batch):''}</div>
+      <div class="member-voted" style="background:${hasVoted?'var(--jade-dim)':'rgba(0,0,0,0.2)'};color:${hasVoted?'var(--jade)':'var(--txt3)'}">
+        ${hasVoted?'✓ Voted':'○ Not Voted'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══ CANDIDATES PAGE ══
+function renderCandidatesPage(){
+  const body=document.getElementById('candidates-list-body');
+  const active=candidates.filter(c=>c.isApproved);
+  if(!active.length){
+    body.innerHTML='<div class="card" style="padding:40px"><div class="empty"><span class="ei">🪫</span><p>No approved candidates yet.</p></div></div>';
+    return;
+  }
+  let html='';
+  POSITIONS.forEach(pos=>{
+    const pc=active.filter(c=>c.position===pos.name);
+    if(!pc.length) return;
+    html+=`<div class="sec-pos-title"><span>${esc(pos.name)}</span><span style="font-size:12px;font-family:var(--font-mono);color:var(--txt3);font-weight:500">${esc(pos.batchNote)}</span></div>
+    <div class="cp-grid">${pc.map(c=>`
+      <div class="cp-card">
+        <div class="cp-img" ${c.imageUrl?`style="background-image:url('${esc(c.imageUrl)}')"`:''}>
+          ${c.imageUrl?'':c.name.trim()[0]}
+        </div>
+        <div class="cp-name">${esc(c.name)}</div>
+        <span class="badge badge-g" style="margin-bottom:10px;font-size:11px">${esc(c.position)}</span>
+        <div class="cp-meta">${esc(c.batch||'—')} · ${esc(c.dept||'—')}</div>
+        ${c.portfolioLink?`<a href="${esc(c.portfolioLink)}" target="_blank" style="color:var(--jade);font-size:13px;text-decoration:none;border-bottom:1px solid var(--jade);padding-bottom:2px;margin-bottom:14px">🔗 Portfolio</a>`:''}
+        <div class="cp-bio">"${esc((c.bio||'No manifesto provided.').split('\n\n--')[0])}"</div>
+      </div>`).join('')}</div>`;
+  });
+  body.innerHTML=html;
+}
+
+// ══ PUBLIC REGISTRATION ══
+async function submitPublicVoter(){
+  const name=val('pub-nv-name'), sid=val('pub-nv-sid'), email=val('pub-nv-email'), dept=val('pub-nv-dept'), batch=val('pub-nv-batch');
+  if(!name||!sid){toast('Name and Student ID are required.',true);return;}
+  await fetchData();
+  if(voters.find(v=>v.sid===sid)){toast('ID already registered.',true);return;}
+  setBtnLoad('btn-pub-add-voter',true);
+  const{error}=await sb.from('voters').insert([{full_name:name,student_id:sid,email,department:dept,batch,is_approved:false}]);
+  if(error){toast(error.message,true);}else{
+    ['pub-nv-name','pub-nv-sid','pub-nv-email','pub-nv-dept','pub-nv-batch'].forEach(f=>setVal(f,''));
+    await fetchData(); toast('Registration submitted! Awaiting admin approval.');
+  }
+  setBtnLoad('btn-pub-add-voter',false,'Submit Registration');
+}
+
+async function submitPublicCandidate(){
+  const name=val('pub-nc-name'), pos=val('pub-nc-pos'), terms=document.getElementById('pub-nc-terms').checked;
+  if(!name||!pos){toast('Name and position are required.',true);return;}
+  if(!terms){toast('You must agree to the terms.',true);return;}
+  setBtnLoad('btn-pub-add-cand',true);
+  const{error}=await sb.from('candidates').insert([{
+    full_name:name, student_id:val('pub-nc-sid'), target_position:pos,
+    department:val('pub-nc-dept'), batch:val('pub-nc-batch'),
+    image_url:val('pub-nc-image'), bio:val('pub-nc-bio'), portfolio_link:val('pub-nc-portfolio'), is_approved:false
+  }]);
+  if(error){toast(error.message,true);}else{
+    ['pub-nc-name','pub-nc-sid','pub-nc-dept','pub-nc-batch','pub-nc-image','pub-nc-portfolio','pub-nc-bio'].forEach(f=>setVal(f,''));
+    setVal('pub-nc-pos',''); document.getElementById('pub-nc-terms').checked=false;
+    await fetchData(); toast('Application submitted! Awaiting admin approval.');
+  }
+  setBtnLoad('btn-pub-add-cand',false,'Submit Application');
+}
+
+// ══ PAYMENT ══
+async function submitPayment(){
+  const sid=val('pay-sid'), name=val('pay-name'), amount=val('pay-amount'), number=val('pay-number'), trx=val('pay-trx');
+  if(!sid||!name||!amount||!number||!trx){toast('All fields are required.',true);return;}
+  setBtnLoad('btn-submit-payment',true);
+  const{data,error}=await sb.from('candidates').update({payment_number:number,transaction_id:`TrxID: ${trx} | ৳${amount} | Payer: ${name}`}).eq('student_id',sid).select();
+  if(error) toast(error.message,true);
+  else if(!data||!data.length) toast('Candidate ID not found.',true);
+  else{['pay-sid','pay-name','pay-number','pay-trx'].forEach(f=>setVal(f,''));toast('Payment submitted securely!');}
+  setBtnLoad('btn-submit-payment',false,'Submit Payment Details');
+}
+
+// ══ VOTER FLOW ══
+function resetGate(){
+  show('voter-gate');hide('ballot-section');hide('success-section');
+  setVal('voter-id-input','');
+  document.getElementById('gate-err').classList.remove('show');
+  currentVoter=null; selections={};
+}
+
+async function verifyVoter(){
+  if(!electionOpen){showErr('gate-err','The election is currently closed.');return;}
+  const sid=val('voter-id-input');
+  if(!sid){showErr('gate-err','Please enter your Student ID.');return;}
+  setBtnLoad('btn-verify',true);
+  await fetchData();
+  const v=voters.find(x=>x.sid===sid);
+  if(!v){showErr('gate-err','ID not found. Please register first.');setBtnLoad('btn-verify',false,'Continue →');return;}
+  if(!v.isApproved){showErr('gate-err','Registration pending admin approval.');setBtnLoad('btn-verify',false,'Continue →');return;}
+  if(v.voted||votes[v.id]){showErr('gate-err','You have already voted.');setBtnLoad('btn-verify',false,'Continue →');return;}
+  setBtnLoad('btn-verify',false,'Continue →');
+  currentVoter=v; selections[v.id]={};
+  buildBallot();
+  hide('voter-gate'); show('ballot-section');
+  setEl('bh-name',v.name);
+  setEl('bh-meta',(v.dept||'—')+' · '+(v.batch||'—')+' · '+v.sid);
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function buildBallot(){
+  const body=document.getElementById('ballot-body'); body.innerHTML='';
+  let phase=0;
+  const active=candidates.filter(c=>c.isApproved);
+  POSITIONS.forEach(pos=>{
+    const cc=active.filter(c=>c.position===pos.name);
+    if(!cc.length) return;
+    if(pos.phase!==phase){
+      phase=pos.phase;
+      const b=document.createElement('div'); b.className='phase-banner';
+      b.innerHTML=`<div class="ph-num">${pos.phase}</div><div class="ph-txt"><b>${pos.phase===1?'Leadership Council':'Executive Board'}</b><span>${pos.phase===1?'President, VP, and Secretaries':'Specialized Executive Roles'}</span></div>`;
+      body.appendChild(b);
+    }
+    const d=document.createElement('div'); d.className='pos-card'; d.id='poscard-'+pos.id;
+    d.innerHTML=`<div class="pos-head">
+      <div class="pos-name">${esc(pos.name)}${pos.runnerUpRole?`<span class="auto-tag">→ ${esc(pos.runnerUpRole)}</span>`:''}
+      </div><div class="pos-rule">${esc(pos.batchNote)} · Select exactly one</div>
+    </div>
+    <div class="cands-grid" id="grid-${pos.id}">
+      ${cc.map(c=>`<div class="cand" id="cc-${c.id}" data-posid="${pos.id}" data-cid="${c.id}" onclick="pick(this)">
+        <div class="cand-radio"></div>
+        <div class="cav" ${c.imageUrl?`style="background-image:url('${esc(c.imageUrl)}');background-size:cover;background-position:center"`:''}>
+          ${c.imageUrl?'':c.name.trim()[0]}
+        </div>
+        <div class="cname">${esc(c.name)}</div>
+        <div class="cmeta">${esc(c.batch||'—')} · ${esc(c.dept||'—')}</div>
+        ${c.bio?`<div class="cbio">"${esc(c.bio.split('\n\n--')[0])}"</div>`:''}
+      </div>`).join('')}
+    </div>`;
+    body.appendChild(d);
+  });
+  if(!body.children.length) body.innerHTML='<div class="card" style="padding:40px"><div class="empty"><span class="ei">🪫</span><p>No active candidates for voting yet.</p></div></div>';
+}
+
+function pick(el){
+  const posId=el.dataset.posid, cid=el.dataset.cid;
+  const pos=POSITIONS.find(p=>p.id===posId);
+  const posName=pos?pos.name:posId;
+  document.querySelectorAll(`#grid-${posId} .cand`).forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  const pc=document.getElementById('poscard-'+posId);
+  if(pc) pc.classList.add('has-sel');
+  selections[currentVoter.id][posName]=cid;
+  updateProgress(); updateSummary();
+}
+
+function updateProgress(){
+  const active=candidates.filter(c=>c.isApproved);
+  const total=POSITIONS.filter(p=>active.some(c=>c.position===p.name)).length;
+  const done=Object.keys(selections[currentVoter.id]||{}).length;
+  const pct=total?Math.round(done/total*100):0;
+  document.getElementById('pt-bar').style.width=pct+'%';
+  setEl('pt-count',`${done} of ${total}`);
+}
+
+function updateSummary(){
+  const sel=selections[currentVoter.id]||{};
+  const active=candidates.filter(c=>c.isApproved);
+  const lines=POSITIONS.filter(p=>active.some(c=>c.position===p.name)).map(p=>{
+    const cid=sel[p.name];
+    if(cid){const c=active.find(x=>x.id===cid);return `<div><b>${esc(p.name)}</b><div>${esc(c?c.name:'—')}</div></div>`;}
+    return `<div class="miss"><b>${esc(p.name)}</b><div>Pending</div></div>`;
+  }).join('');
+  setInner('sel-summary',lines||'<em>No selections yet.</em>');
+}
+
+async function submitVote(){
+  const sel=selections[currentVoter.id]||{};
+  const active=candidates.filter(c=>c.isApproved);
+  const total=POSITIONS.filter(p=>active.some(c=>c.position===p.name)).length;
+  if(Object.keys(sel).length<total){toast('Please select a candidate for every position.',true);return;}
+  if(!confirm('Submit your ballot? This cannot be undone.')) return;
+  setBtnLoad('btn-submit',true);
+  try{
+    const inserts=Object.keys(sel).map(posName=>({voter_id:currentVoter.id,candidate_id:sel[posName],target_position:posName}));
+    const{error:ve}=await sb.from('votes').insert(inserts);
+    if(ve) throw ve;
+    const{error:ue}=await sb.from('voters').update({has_voted:true}).eq('id',currentVoter.id);
+    if(ue) throw ue;
+    votes[currentVoter.id]=sel; currentVoter.voted=true;
+    hide('ballot-section'); show('success-section');
+    setEl('success-name',currentVoter.name);
+    await fetchData();
+  }catch(e){toast('Error: '+e.message,true);}
+  finally{setBtnLoad('btn-submit',false,'Submit Ballot');}
+}
+
+// ══ ADMIN ACTIONS ══
+async function toggleRegistration(){
+  registrationOpen=document.getElementById('reg-toggle').checked;
+  await sb.from('election_settings').update({registration_open:registrationOpen}).eq('id',1);
+  updateStatusUI(); toast(registrationOpen?'Registration is OPEN.':'Registration is CLOSED.');
+}
+async function toggleElection(){
+  electionOpen=document.getElementById('elec-toggle').checked;
+  await sb.from('election_settings').update({is_open:electionOpen}).eq('id',1);
+  updateStatusUI(); toast(electionOpen?'Accepting votes.':'Voting locked.');
+}
+async function toggleLive(){
+  liveResultsOpen=document.getElementById('live-toggle').checked;
+  await sb.from('election_settings').update({live_results_public:liveResultsOpen}).eq('id',1);
+  updateStatusUI(); toast(liveResultsOpen?'Results are public.':'Results hidden.');
+  if(document.getElementById('page-live').classList.contains('active')) renderLive();
+}
+function adminLogin(){
+  if(document.getElementById('admin-pass').value===ADMIN_PASS){
+    hide('admin-gate'); show('admin-panel');
+    renderVoterTable(); renderCandTable(); toast('Authenticated.');
+  }else showErr('admin-err','Invalid credentials.');
+}
+function adminLogout(){ show('admin-gate'); hide('admin-panel'); setVal('admin-pass',''); }
+function switchATab(name,btn){
+  ['voters','candidates','results'].forEach(t=>document.getElementById('atab-'+t).style.display=t===name?'':'none');
+  document.querySelectorAll('#admin-panel .tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(name==='results') renderResults();
+}
+
+// ══ VOTER TABLE ══
+function filterVoters(q){ vFilter=q.toLowerCase(); renderVoterTable(); }
+function renderVoterTable(){
+  const list=voters.filter(v=>!vFilter||v.name.toLowerCase().includes(vFilter)||v.sid.toLowerCase().includes(vFilter)||(v.dept||'').toLowerCase().includes(vFilter));
+  const voted=voters.filter(v=>v.voted||votes[v.id]).length;
+  const approved=voters.filter(v=>v.isApproved).length;
+  setEl('atab-vc',voters.length);
+  setEl('voter-count-lbl',`${voters.length} total · ${approved} approved · ${voted} voted`);
+  const tb=document.getElementById('voter-tbody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="8"><div class="empty">No records.</div></td></tr>`;return;}
+  tb.innerHTML=list.map((v,i)=>`<tr>
+    <td style="color:var(--txt3)">${i+1}</td>
+    <td><strong>${esc(v.name)}</strong></td>
+    <td style="font-family:var(--font-mono);font-size:12px">${esc(v.sid)}</td>
+    <td>${esc(v.dept||'—')}</td>
+    <td>${esc(v.batch||'—')}</td>
+    <td><span class="badge ${(v.voted||votes[v.id])?'badge-g':'badge-a'}">${(v.voted||votes[v.id])?'Voted':'Pending'}</span></td>
+    <td>${v.isApproved?'<span class="badge badge-g">Approved</span>':'<span class="badge badge-a">Awaiting</span>'}</td>
+    <td style="white-space:nowrap;display:flex;gap:6px;align-items:center">
+      ${!v.isApproved?`<button class="btn-ok btn" style="padding:5px 12px;font-size:12px" onclick="approveVoter('${v.id}')">Approve</button>`:''}
+      <button class="btn-edit btn" style="padding:5px 12px;font-size:12px" onclick="editVoter('${v.id}')">Edit</button>
+      <button class="btn-danger btn" style="padding:5px 12px;font-size:12px" onclick="removeVoter('${v.id}')">Del</button>
+    </td>
+  </tr>`).join('');
+}
+
+async function approveVoter(id){
+  if(!confirm('Approve this voter?')) return;
+  const{error}=await sb.from('voters').update({is_approved:true}).eq('id',id);
+  if(error){toast(error.message,true);return;}
+  await fetchData(); toast('Voter approved.');
+}
+async function editVoter(id){
+  const v=voters.find(x=>x.id===id); if(!v) return;
+  const n=prompt('Edit name:',v.name); if(!n||!n.trim()) return;
+  const s=prompt('Edit Student ID:',v.sid); if(!s||!s.trim()) return;
+  const{error}=await sb.from('voters').update({full_name:n.trim(),student_id:s.trim()}).eq('id',id);
+  if(error){toast(error.message,true);return;} await fetchData(); toast('Updated.');
+}
+async function removeVoter(id){
+  if(!confirm('Remove this voter?')) return;
+  const{error}=await sb.from('voters').delete().eq('id',id);
+  if(error){toast(error.message,true);return;} await fetchData(); toast('Removed.');
+}
+
+// ══ CANDIDATES TABLE ══
+function renderCandTable(){
+  const tb=document.getElementById('cand-tbody');
+  if(!candidates.length){tb.innerHTML=`<tr><td colspan="10"><div class="empty">No candidates found.</div></td></tr>`;return;}
+  tb.innerHTML=candidates.map((c,i)=>`<tr>
+    <td style="color:var(--txt3)">${i+1}</td>
+    <td>
+      <div style="width:36px;height:36px;border-radius:8px;background:var(--glass);display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--border);font-size:1rem;${c.imageUrl?`background-image:url('${esc(c.imageUrl)}');background-size:cover;background-position:center`:''}">${c.imageUrl?'':'📷'}</div>
+    </td>
+    <td><strong>${esc(c.name)}</strong><br><span style="font-size:11px;color:var(--txt3);font-family:var(--font-mono)">${esc(c.sid||'')}</span></td>
+    <td><span class="badge badge-g">${esc(c.position)}</span></td>
+    <td>${esc(c.dept||'—')}</td>
+    <td>${c.portfolioLink?`<a href="${esc(c.portfolioLink)}" target="_blank" style="color:var(--jade);font-size:12px;text-decoration:underline">Link</a>`:'<span style="color:var(--txt3);font-size:12px">—</span>'}</td>
+    <td style="font-family:var(--font-mono);font-size:12px">${esc(c.paymentNumber||'—')}</td>
+    <td style="font-size:12px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--font-mono);color:var(--txt2)" title="${esc(c.trxId||'')}">
+      ${c.trxId?esc(c.trxId):'<span style="color:var(--amber)">Unpaid</span>'}
+    </td>
+    <td>${c.isApproved?'<span class="badge badge-g">Approved</span>':'<span class="badge badge-a">Awaiting</span>'}</td>
+    <td style="white-space:nowrap;display:flex;gap:6px;align-items:center;padding-top:18px">
+      ${!c.isApproved?`<button class="btn-ok btn" style="padding:5px 12px;font-size:12px" onclick="approveCandidate('${c.id}')">Approve</button>`:''}
+      <button class="btn-edit btn" style="padding:5px 12px;font-size:12px" onclick="editCandidate('${c.id}')">Edit</button>
+      <button class="btn-danger btn" style="padding:5px 12px;font-size:12px" onclick="removeCandidate('${c.id}')">Del</button>
+    </td>
+  </tr>`).join('');
+}
+
+async function approveCandidate(id){
+  if(!confirm('Approve?')) return;
+  const{error}=await sb.from('candidates').update({is_approved:true}).eq('id',id);
+  if(error){toast(error.message,true);return;} await fetchData(); toast('Candidate approved.');
+}
+async function editCandidate(id){
+  const c=candidates.find(x=>x.id===id); if(!c) return;
+  const n=prompt('Edit name:',c.name); if(!n||!n.trim()) return;
+  const{error}=await sb.from('candidates').update({full_name:n.trim()}).eq('id',id);
+  if(error){toast(error.message,true);return;} await fetchData(); toast('Updated.');
+}
+async function removeCandidate(id){
+  if(!confirm('Remove?')) return;
+  const{error}=await sb.from('candidates').delete().eq('id',id);
+  if(error){toast(error.message,true);return;} await fetchData(); toast('Removed.');
+}
+
+// ══ RESULTS ══
+function aggregateResults(){
+  const vc={};
+  Object.values(votes).forEach(sel=>Object.values(sel).forEach(cid=>vc[cid]=(vc[cid]||0)+1));
+  const posMap={};
+  candidates.filter(c=>c.isApproved).forEach(c=>{
+    if(!posMap[c.position]) posMap[c.position]=[];
+    posMap[c.position].push({...c,vc:vc[c.id]||0});
+  });
+  return posMap;
+}
+
+function renderResults(){
+  const total=voters.filter(v=>v.isApproved).length;
+  const voted=voters.filter(v=>v.voted||votes[v.id]).length;
+  setEl('r-total',total); setEl('r-voted',voted);
+  setEl('r-pct',total?Math.round(voted/total*100)+'%':'0%');
+  const posMap=aggregateResults();
+  const active=POSITIONS.filter(p=>posMap[p.name]);
+  const body=document.getElementById('results-body');
+  if(!active.length){body.innerHTML='<div class="empty"><span class="ei">📭</span><p>Awaiting votes…</p></div>';return;}
+  let html='';
+  active.forEach(pos=>{
+    const sorted=[...posMap[pos.name]].sort((a,b)=>b.vc-a.vc);
+    const winner=sorted[0], runnerup=sorted[1];
+    const max=Math.max(winner?.vc||0,1);
+    html+=`<div style="margin-bottom:36px;padding-bottom:28px;border-bottom:1px solid var(--border)">
+      <h4 style="font-family:var(--font-head);font-size:1.1rem;font-weight:700;margin-bottom:16px">${esc(pos.name)}</h4>
+      ${sorted.map((c,i)=>`
+        <div style="margin-bottom:12px;display:flex;align-items:center;gap:14px">
+          <div style="width:28px;text-align:center;font-size:1.2rem">${i===0&&c.vc>0?'🏆':i+1}</div>
+          <div style="flex:1">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:14px">
+              <strong>${esc(c.name)}</strong><span style="color:var(--txt3)">${c.vc} votes</span>
+            </div>
+            <div style="background:rgba(0,0,0,0.4);height:6px;border-radius:var(--r-pill);overflow:hidden">
+              <div style="background:var(--jade);width:${Math.round(c.vc/max*100)}%;height:100%;border-radius:var(--r-pill);transition:width 0.6s"></div>
+            </div>
+          </div>
+        </div>`).join('')}
+      ${pos.runnerUpRole&&runnerup&&runnerup.vc>0?`<div class="runner-assign">⚡ Runner-up <b>${esc(runnerup.name)}</b> secures <b>${esc(pos.runnerUpRole)}</b>.</div>`:''}
+    </div>`;
+  });
+  setInner('results-body',html);
+}
+
+function renderLive(){
+  const total=voters.filter(v=>v.isApproved).length;
+  const voted=voters.filter(v=>v.voted||votes[v.id]).length;
+
+  if(!liveResultsOpen){
+    setEl('lv-voted','-'); setEl('lv-pct','Hidden by Administrator');
+    setInner('lv-overall','');
+    setInner('lv-body',`<div class="card" style="padding:40px"><div class="empty"><span class="ei">🛡️</span><h3 style="font-family:var(--font-head);font-size:1.5rem;margin-bottom:10px">Results Hidden</h3><p>The administrator has hidden live results.</p></div></div>`);
+    return;
+  }
+
+  setEl('lv-voted',voted); setEl('lv-pct',`of ${total} approved voters`);
+  const posMap=aggregateResults();
+  const active=POSITIONS.filter(p=>posMap[p.name]);
+
+  setInner('lv-overall',`
+    <div class="ov-card"><div class="ov-n">${voted}</div><div class="ov-l">Ballots Cast</div></div>
+    <div class="ov-card"><div class="ov-n">${total?Math.round(voted/total*100):0}%</div><div class="ov-l">Turnout</div></div>
+    <div class="ov-card"><div class="ov-n">${active.length}</div><div class="ov-l">Active Races</div></div>
+  `);
+
+  if(!active.length){
+    setInner('lv-body','<div class="card" style="padding:40px"><div class="empty">Awaiting approved candidates…</div></div>');
+    return;
+  }
+
+  let html='';
+  active.forEach(pos=>{
+    const cc=(posMap[pos.name]||[]).sort((a,b)=>b.vc-a.vc);
+    const posTotal=cc.reduce((s,c)=>s+c.vc,0);
+    const runnerup=cc[1];
+    html+=`<div class="live-pos-card">
+      <div class="lpc-header">
+        <div><div class="lpc-name">${esc(pos.name)}</div><div class="lpc-total">${posTotal} total votes</div></div>
+      </div>
+      ${cc.map((c,i)=>{
+        const pct=posTotal>0?Math.round(c.vc/posTotal*100):0;
+        const lead=i===0&&c.vc>0;
+        return `<div class="live-cand-row ${lead?'leading':''}">
+          <div class="lcr-rank">${lead?'🏆':i+1}</div>
+          <div class="lcr-avatar" ${c.imageUrl?`style="background-image:url('${esc(c.imageUrl)}');background-size:cover;background-position:center"`:''}>
+            ${c.imageUrl?'':c.name.trim()[0]}
+          </div>
+          <div class="lcr-info">
+            <div class="lcr-name">${esc(c.name)}</div>
+            <div class="lcr-meta">${esc(c.batch||'—')} · ${esc(c.dept||'—')}</div>
+            <div class="lcr-bar-wrap"><div class="lcr-bar" style="width:${pct}%"></div></div>
+          </div>
+          <div style="text-align:right"><div class="lcr-pct">${pct}%</div></div>
+        </div>`;
+      }).join('')}
+      ${pos.runnerUpRole&&runnerup&&runnerup.vc>0?`<div class="runner-assign"><span>⚡</span><span>Current projection: <strong>${esc(runnerup.name)}</strong> tracks for <strong>${esc(pos.runnerUpRole)}</strong>.</span></div>`:''}
+    </div>`;
+  });
+  setInner('lv-body',html);
+}
+
+// ══ PDF EXPORTS ══
+function downloadVoterPDF(){
+  if(!window.jspdf){toast('PDF library loading…',true);return;}
+  const{jsPDF}=window.jspdf; const doc=new jsPDF();
+  doc.setFontSize(18); doc.text('ESRC Voter Directory',14,22);
+  doc.setFontSize(10); doc.text('Generated: '+new Date().toLocaleString(),14,30);
+  const list=voters.filter(v=>!vFilter||v.name.toLowerCase().includes(vFilter)||v.sid.toLowerCase().includes(vFilter)||(v.dept||'').toLowerCase().includes(vFilter));
+  doc.autoTable({startY:36,head:[['#','Name','Student ID','Dept','Batch','Voted','Approved']],
+    body:list.map((v,i)=>[i+1,v.name,v.sid,v.dept||'-',v.batch||'-',(v.voted||votes[v.id])?'Yes':'No',v.isApproved?'Yes':'No']),
+    theme:'grid',headStyles:{fillColor:[0,230,118],textColor:[0,0,0]}});
+  doc.save('ESRC_Voters.pdf'); toast('Voter PDF downloaded!');
+}
+
+function downloadCandidatePDF(){
+  if(!window.jspdf){toast('PDF library loading…',true);return;}
+  const{jsPDF}=window.jspdf; const doc=new jsPDF({orientation:'landscape'});
+  doc.setFontSize(18); doc.text('ESRC Candidate Directory',14,22);
+  doc.setFontSize(10); doc.text('Generated: '+new Date().toLocaleString(),14,30);
+  doc.autoTable({startY:36,head:[['#','Name','ID','Position','Dept','Approved','Payment','TrxID']],
+    body:candidates.map((c,i)=>[i+1,c.name,c.sid||'-',c.position,c.dept||'-',c.isApproved?'Yes':'No',c.paymentNumber||'-',c.trxId||'Unpaid']),
+    theme:'grid',styles:{fontSize:8},headStyles:{fillColor:[0,230,118],textColor:[0,0,0]}});
+  doc.save('ESRC_Candidates.pdf'); toast('Candidate PDF downloaded!');
+}
+
+// ══ UTILS ══
+function show(id){const el=document.getElementById(id);if(el)el.style.display='';}
+function hide(id){const el=document.getElementById(id);if(el)el.style.display='none';}
+function showErr(id,msg){const e=document.getElementById(id);e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),4000);}
+function toast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.innerHTML=(err?'⚠️ ':'✅ ')+esc(msg);
+  t.className='show'+(err?' err':'');
+  setTimeout(()=>t.className='',3500);
+}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function val(id){const el=document.getElementById(id);return el?el.value.trim():'';}
+function setVal(id,v){const el=document.getElementById(id);if(el)el.value=v;}
+function setEl(id,v){const el=document.getElementById(id);if(el)el.textContent=v;}
+function setInner(id,h){const el=document.getElementById(id);if(el)el.innerHTML=h;}
+
+function setBtnLoad(id,loading,orig=''){
+  const b=document.getElementById(id);if(!b)return;
+  if(loading){
+    b.dataset.orig=b.innerHTML;b.classList.add('btn-loading');
+    b.innerHTML=`<span class="inline-spinner"></span>Processing…`;
+  }else{
+    b.classList.remove('btn-loading');
+    b.innerHTML=orig||b.dataset.orig||'Submit';
+  }
+}
+</script>
+</body>
+</html>
